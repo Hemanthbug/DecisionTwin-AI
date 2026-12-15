@@ -1,0 +1,187 @@
+{
+    "forecast_context": {
+        "product_id": "84077",
+        "as_of_date": "2011-11-30",
+        "forecast_start": "2011-12-01",
+        "forecast_end": "2011-12-07",
+        "baseline_weekly_sales": 1067.75,
+        "reference_price": 0.29
+    },
+    "scenario_assumptions": {
+        "unit_cost": "60% of reference price",
+        "opening_inventory": "70% of forecast",
+        "reorder_quantity": "30% of forecast",
+        "fixed_weekly_cost_gbp": 100,
+        "holding_cost_gbp": 0.05,
+        "assumed_price_elasticity": -1.0,
+        "replenishment_timing": "before week starts",
+        "source": "illustrative assumptions"
+    },
+    "scenarios": {
+        "baseline": {
+            "inputs": {
+                "baseline_weekly_sales": 1067.75,
+                "reference_price": 0.29,
+                "selling_price": 0.29,
+                "unit_cost": 0.17,
+                "opening_inventory": 748,
+                "reorder_quantity": 321,
+                "fixed_cost": 100.0,
+                "holding_cost_per_unit": 0.05,
+                "price_elasticity": -1.0
+            },
+            "outcome": {
+                "baseline_weekly_sales": 1067.75,
+                "adjusted_potential_sales": 1068,
+                "available_inventory": 1069,
+                "units_sold": 1068,
+                "remaining_inventory": 1,
+                "missed_sales": 0,
+                "revenue": 309.71999999999997,
+                "cost_of_goods_sold": 181.56,
+                "procurement_cash_outflow": 54.57000000000001,
+                "holding_cost": 0.05,
+                "fixed_cost": 100.0,
+                "gross_profit": 128.15999999999997,
+                "operating_profit": 28.109999999999967,
+                "operating_cash_flow": 155.09999999999997,
+                "profit_margin_pct": 9.075939558310722,
+                "fill_rate_pct": 100.0,
+                "ending_inventory_value": 0.17,
+                "stockout": false
+            }
+        },
+        "price_increase_10_pct": {
+            "inputs": {
+                "baseline_weekly_sales": 1067.75,
+                "reference_price": 0.29,
+                "selling_price": 0.32,
+                "unit_cost": 0.17,
+                "opening_inventory": 748,
+                "reorder_quantity": 321,
+                "fixed_cost": 100.0,
+                "holding_cost_per_unit": 0.05,
+                "price_elasticity": -1.0
+            },
+            "outcome": {
+                "baseline_weekly_sales": 1067.75,
+                "adjusted_potential_sales": 968,
+                "available_inventory": 1069,
+                "units_sold": 968,
+                "remaining_inventory": 101,
+                "missed_sales": 0,
+                "revenue": 309.76,
+                "cost_of_goods_sold": 164.56,
+                "procurement_cash_outflow": 54.57000000000001,
+                "holding_cost": 5.050000000000001,
+                "fixed_cost": 100.0,
+                "gross_profit": 145.2,
+                "operating_profit": 40.14999999999999,
+                "operating_cash_flow": 150.14,
+                "profit_margin_pct": 12.961647727272723,
+                "fill_rate_pct": 100.0,
+                "ending_inventory_value": 17.17,
+                "stockout": false
+            }
+        },
+        "price_decrease_10_pct": {
+            "inputs": {
+                "baseline_weekly_sales": 1067.75,
+                "reference_price": 0.29,
+                "selling_price": 0.26,
+                "unit_cost": 0.17,
+                "opening_inventory": 748,
+                "reorder_quantity": 321,
+                "fixed_cost": 100.0,
+                "holding_cost_per_unit": 0.05,
+                "price_elasticity": -1.0
+            },
+            "outcome": {
+                "baseline_weekly_sales": 1067.75,
+                "adjusted_potential_sales": 1191,
+                "available_inventory": 1069,
+                "units_sold": 1069,
+                "remaining_inventory": 0,
+                "missed_sales": 122,
+                "revenue": 277.94,
+                "cost_of_goods_sold": 181.73000000000002,
+                "procurement_cash_outflow": 54.57000000000001,
+                "holding_cost": 0.0,
+                "fixed_cost": 100.0,
+                "gross_profit": 96.20999999999998,
+                "operating_profit": -3.7900000000000205,
+                "operating_cash_flow": 123.37,
+                "profit_margin_pct": -1.3636036554652156,
+                "fill_rate_pct": 89.75650713685978,
+                "ending_inventory_value": 0.0,
+                "stockout": true
+            }
+        },
+        "increase_reorder_25_pct": {
+            "inputs": {
+                "baseline_weekly_sales": 1067.75,
+                "reference_price": 0.29,
+                "selling_price": 0.29,
+                "unit_cost": 0.17,
+                "opening_inventory": 748,
+                "reorder_quantity": 402,
+                "fixed_cost": 100.0,
+                "holding_cost_per_unit": 0.05,
+                "price_elasticity": -1.0
+            },
+            "outcome": {
+                "baseline_weekly_sales": 1067.75,
+                "adjusted_potential_sales": 1068,
+                "available_inventory": 1150,
+                "units_sold": 1068,
+                "remaining_inventory": 82,
+                "missed_sales": 0,
+                "revenue": 309.71999999999997,
+                "cost_of_goods_sold": 181.56,
+                "procurement_cash_outflow": 68.34,
+                "holding_cost": 4.1000000000000005,
+                "fixed_cost": 100.0,
+                "gross_profit": 128.15999999999997,
+                "operating_profit": 24.059999999999967,
+                "operating_cash_flow": 137.27999999999997,
+                "profit_margin_pct": 7.768306857807042,
+                "fill_rate_pct": 100.0,
+                "ending_inventory_value": 13.940000000000001,
+                "stockout": false
+            }
+        },
+        "decrease_reorder_25_pct": {
+            "inputs": {
+                "baseline_weekly_sales": 1067.75,
+                "reference_price": 0.29,
+                "selling_price": 0.29,
+                "unit_cost": 0.17,
+                "opening_inventory": 748,
+                "reorder_quantity": 240,
+                "fixed_cost": 100.0,
+                "holding_cost_per_unit": 0.05,
+                "price_elasticity": -1.0
+            },
+            "outcome": {
+                "baseline_weekly_sales": 1067.75,
+                "adjusted_potential_sales": 1068,
+                "available_inventory": 988,
+                "units_sold": 988,
+                "remaining_inventory": 0,
+                "missed_sales": 80,
+                "revenue": 286.52,
+                "cost_of_goods_sold": 167.96,
+                "procurement_cash_outflow": 40.800000000000004,
+                "holding_cost": 0.0,
+                "fixed_cost": 100.0,
+                "gross_profit": 118.55999999999997,
+                "operating_profit": 18.559999999999974,
+                "operating_cash_flow": 145.71999999999997,
+                "profit_margin_pct": 6.477732793522259,
+                "fill_rate_pct": 92.50936329588015,
+                "ending_inventory_value": 0.0,
+                "stockout": true
+            }
+        }
+    }
+}

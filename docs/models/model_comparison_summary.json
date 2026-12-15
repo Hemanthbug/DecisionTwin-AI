@@ -1,0 +1,138 @@
+{
+    "selected_model": "moving_average_28",
+    "selection_metric": "weekly_mae",
+    "selected_model_mae": 280.521875,
+    "best_baseline": "moving_average_28",
+    "best_baseline_mae": 280.521875,
+    "improvement_over_baseline_pct": 0.0,
+    "training_records": 11788,
+    "validation_records": 1100,
+    "test_evaluated": false,
+    "fit_and_prediction_times_seconds": {
+        "ridge_regression": 0.0366,
+        "random_forest": 4.302,
+        "hist_gradient_boosting": 0.4783
+    },
+    "results": [
+        {
+            "model": "moving_average_28",
+            "evaluation": "all_validation_origins",
+            "mae": 290.457273,
+            "rmse": 485.076271,
+            "wape": 55.966949,
+            "bias": -23.363636,
+            "r2": 0.19924,
+            "records": 1100
+        },
+        {
+            "model": "ridge_regression",
+            "evaluation": "all_validation_origins",
+            "mae": 313.038127,
+            "rmse": 481.813036,
+            "wape": 60.317956,
+            "bias": 75.742411,
+            "r2": 0.209978,
+            "records": 1100
+        },
+        {
+            "model": "historical_mean",
+            "evaluation": "all_validation_origins",
+            "mae": 315.968507,
+            "rmse": 495.974751,
+            "wape": 60.882598,
+            "bias": 53.932422,
+            "r2": 0.162853,
+            "records": 1100
+        },
+        {
+            "model": "previous_week",
+            "evaluation": "all_validation_origins",
+            "mae": 354.677273,
+            "rmse": 573.104238,
+            "wape": 68.341222,
+            "bias": -30.337273,
+            "r2": -0.117763,
+            "records": 1100
+        },
+        {
+            "model": "random_forest",
+            "evaluation": "all_validation_origins",
+            "mae": 357.180715,
+            "rmse": 503.00544,
+            "wape": 68.823599,
+            "bias": 135.562647,
+            "r2": 0.138951,
+            "records": 1100
+        },
+        {
+            "model": "hist_gradient_boosting",
+            "evaluation": "all_validation_origins",
+            "mae": 359.710652,
+            "rmse": 529.194207,
+            "wape": 69.311082,
+            "bias": 140.917208,
+            "r2": 0.046957,
+            "records": 1100
+        },
+        {
+            "model": "moving_average_28",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 280.521875,
+            "rmse": 389.057598,
+            "wape": 55.94284,
+            "bias": 0.09375,
+            "r2": 0.130553,
+            "records": 160
+        },
+        {
+            "model": "ridge_regression",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 293.143982,
+            "rmse": 383.866611,
+            "wape": 58.459993,
+            "bias": 91.248082,
+            "r2": 0.153599,
+            "records": 160
+        },
+        {
+            "model": "historical_mean",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 297.411308,
+            "rmse": 391.291372,
+            "wape": 59.311001,
+            "bias": 71.468672,
+            "r2": 0.120541,
+            "records": 160
+        },
+        {
+            "model": "previous_week",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 334.875,
+            "rmse": 483.869882,
+            "wape": 66.782166,
+            "bias": -23.5625,
+            "r2": -0.344846,
+            "records": 160
+        },
+        {
+            "model": "hist_gradient_boosting",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 347.677346,
+            "rmse": 456.126612,
+            "wape": 69.335264,
+            "bias": 143.148051,
+            "r2": -0.19505,
+            "records": 160
+        },
+        {
+            "model": "random_forest",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 360.059786,
+            "rmse": 474.216203,
+            "wape": 71.804621,
+            "bias": 166.024908,
+            "r2": -0.291719,
+            "records": 160
+        }
+    ]
+}

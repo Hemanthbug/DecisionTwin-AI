@@ -1,0 +1,11 @@
+{
+    "products": 20,
+    "historical_product_days": 1800,
+    "historical_residuals": 1694,
+    "bootstrap_samples_per_product": 10000,
+    "python_benchmark_verified": true,
+    "export_size_bytes": 300493,
+    "schema_version": "1.0.0",
+    "contains_customer_identifiers": false,
+    "contains_invoice_identifiers": false
+}

@@ -1,0 +1,28 @@
+{
+    "selected_model": "moving_average_28",
+    "forecast_horizon_days": 7,
+    "calibration_records": 1694,
+    "calibrated_products": 20,
+    "test_evaluated": true,
+    "nominal_interval_coverage_pct": 90,
+    "all_test_origins": {
+        "mae": 355.251562,
+        "rmse": 550.839292,
+        "wape": 52.684334,
+        "bias": -41.516146,
+        "r2": 0.474043,
+        "records": 480,
+        "interval_coverage_pct": 88.3333,
+        "mean_interval_width": 1316.4134
+    },
+    "non_overlapping_weekly": {
+        "mae": 364.4875,
+        "rmse": 546.026399,
+        "wape": 57.112917,
+        "bias": -6.925,
+        "r2": 0.421969,
+        "records": 80,
+        "interval_coverage_pct": 86.25,
+        "mean_interval_width": 1316.3269
+    }
+}

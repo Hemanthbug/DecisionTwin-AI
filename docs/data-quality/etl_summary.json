@@ -1,0 +1,22 @@
+{
+    "original_records": 1067371,
+    "cross_sheet_overlap_removed": 22523,
+    "silver_records": 1044848,
+    "duplicate_candidate_records": 22813,
+    "extra_duplicate_occurrences": 11812,
+    "missing_customer_ids": 235287,
+    "missing_descriptions": 4275,
+    "extreme_quantity_records": 537,
+    "review_records": 27764,
+    "unique_stock_codes": 5131,
+    "date_start": "2009-12-01 07:45:00",
+    "date_end": "2011-12-09 12:50:00",
+    "transaction_type_counts": {
+        "merchandise_sale": 1014945,
+        "merchandise_cancellation": 17973,
+        "zero_price_transaction": 5998,
+        "non_merchandise_candidate": 5701,
+        "unclassified_product_code": 226,
+        "financial_adjustment": 5
+    }
+}

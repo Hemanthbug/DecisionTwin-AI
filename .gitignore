@@ -1,0 +1,62 @@
+# Local development environments
+.venv/
+.tools/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets
+data/raw/*
+data/external/*
+data/interim/*
+data/processed/*
+
+# Model artifacts
+artifacts/models/*
+mlruns/
+
+# Frontend
+node_modules/
+dist/
+
+# AWS
+.aws/
+.amplify/
+amplify.local.json
+
+# Credentials
+.env
+.env.*
+!.env.example
+.secrets/
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Local DecisionTwin analytical database
+database/*.duckdb
+database/*.duckdb.wal
+
+# Generated experimental datasets
+experiments/*.parquet
+experiments/*.csv
+experiments/*.joblib
+experiments/*.npy
+experiments/*.npz
+
+# Operating system artifacts
+.DS_Store
+
+
+# Local-only release evidence
+docs/hackathon-evidence/
+docs/data-quality/data_quality_audit.txt
+docs/analytics/business_analytics.txt

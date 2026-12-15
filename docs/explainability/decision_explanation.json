@@ -1,0 +1,217 @@
+{
+    "forecast_context": {
+        "product_id": "84077",
+        "as_of_date": "2011-11-30",
+        "forecast_start": "2011-12-01",
+        "forecast_end": "2011-12-07",
+        "baseline_weekly_sales": 1067.75,
+        "reference_price": 0.29
+    },
+    "explanation_method": "rule_based_and_counterfactual",
+    "constraints": {
+        "min_price_pence": 24,
+        "max_price_pence": 34,
+        "price_step_pence": 1,
+        "reorder_step": 25,
+        "procurement_budget": 100.0,
+        "inventory_capacity": 1500,
+        "max_loss_probability_pct": 40.0,
+        "min_fill_rate_pct": 80.0,
+        "min_expected_profit": 0.0,
+        "risk_aversion": 0.3
+    },
+    "decision_explanation": {
+        "status": "no_feasible_strategy",
+        "headline": "No evaluated strategy satisfies all constraints.",
+        "candidate": {
+            "selling_price": 0.34,
+            "reorder_quantity": 300,
+            "available_inventory": 1048,
+            "procurement_cost": 51.0,
+            "simulations": 10000,
+            "expected_potential_sales": 940.9688,
+            "expected_units_sold": 669.43,
+            "expected_revenue": 227.6062,
+            "expected_profit": -5.1254,
+            "median_profit": 13.26,
+            "profit_std": 80.6444947163,
+            "profit_p05": -152.4,
+            "profit_p95": 78.16,
+            "profit_cvar_05": -152.4,
+            "probability_of_loss_pct": 47.55,
+            "stockout_probability_pct": 33.46,
+            "expected_remaining_inventory": 378.57,
+            "expected_missed_sales": 271.5388,
+            "expected_fill_rate_pct": 71.1426351224,
+            "expected_cash_flow": 57.6777,
+            "objective_score": -49.30778,
+            "feasible": false,
+            "constraint_violations": "loss_probability, fill_rate, expected_profit"
+        },
+        "is_recommendation": false,
+        "constraint_checks": [
+            {
+                "constraint": "procurement_budget",
+                "actual": 51.0,
+                "limit": 100.0,
+                "direction": "maximum",
+                "unit": "GBP",
+                "satisfied": true,
+                "violation_gap": 0.0
+            },
+            {
+                "constraint": "inventory_capacity",
+                "actual": 1048,
+                "limit": 1500,
+                "direction": "maximum",
+                "unit": "units",
+                "satisfied": true,
+                "violation_gap": 0.0
+            },
+            {
+                "constraint": "minimum_selling_price",
+                "actual": 0.34,
+                "limit": 0.24,
+                "direction": "minimum",
+                "unit": "GBP",
+                "satisfied": true,
+                "violation_gap": 0.0
+            },
+            {
+                "constraint": "maximum_selling_price",
+                "actual": 0.34,
+                "limit": 0.34,
+                "direction": "maximum",
+                "unit": "GBP",
+                "satisfied": true,
+                "violation_gap": 0.0
+            },
+            {
+                "constraint": "loss_probability",
+                "actual": 47.55,
+                "limit": 40.0,
+                "direction": "maximum",
+                "unit": "percentage_points",
+                "satisfied": false,
+                "violation_gap": 7.549999999999997
+            },
+            {
+                "constraint": "fill_rate",
+                "actual": 71.1426351224,
+                "limit": 80.0,
+                "direction": "minimum",
+                "unit": "percentage_points",
+                "satisfied": false,
+                "violation_gap": 8.857364877600006
+            },
+            {
+                "constraint": "expected_profit",
+                "actual": -5.1254,
+                "limit": 0.0,
+                "direction": "minimum",
+                "unit": "GBP",
+                "satisfied": false,
+                "violation_gap": 5.1254
+            }
+        ],
+        "improvements": {
+            "expected_profit_change": 24.74752000000002,
+            "loss_probability_reduction_pp": 3.3100000000000094,
+            "stockout_probability_reduction_pp": 5.759999999999998,
+            "cvar_improvement": 1.049999999999983,
+            "procurement_cost_change": -3.5700000000000074
+        },
+        "messages": [
+            "The evaluated candidate uses a selling price of GBP 0.34 and a reorder quantity of 300 units.",
+            "Expected weekly operating profit is GBP -5.13.",
+            "The expected profit change relative to baseline is GBP 24.75.",
+            "The modeled probability of loss is 47.55%.",
+            "The average profit in the worst 5% of simulated outcomes is GBP -152.40.",
+            "Constraint loss_probability is violated by 7.55 percentage_points.",
+            "Constraint fill_rate is violated by 8.86 percentage_points.",
+            "Constraint expected_profit is violated by 5.13 GBP.",
+            "This candidate is diagnostic only. It must not be presented as a feasible business recommendation."
+        ]
+    },
+    "constraint_failure_analysis": [
+        {
+            "constraint": "expected_profit",
+            "violating_candidates": 308,
+            "passing_candidates": 0,
+            "violation_pct": 100.0
+        },
+        {
+            "constraint": "fill_rate",
+            "violating_candidates": 308,
+            "passing_candidates": 0,
+            "violation_pct": 100.0
+        },
+        {
+            "constraint": "loss_probability",
+            "violating_candidates": 308,
+            "passing_candidates": 0,
+            "violation_pct": 100.0
+        }
+    ],
+    "fixed_cost_sensitivity": [
+        {
+            "fixed_cost": 100.0,
+            "fixed_cost_reduction": 0.0,
+            "candidate_count": 308,
+            "feasible_candidate_count": 0,
+            "status": "no_feasible_strategy",
+            "maximum_expected_profit": -3.655047999999989,
+            "maximum_fill_rate_pct": 78.79051887799042,
+            "recommendation": null
+        },
+        {
+            "fixed_cost": 75.0,
+            "fixed_cost_reduction": 25.0,
+            "candidate_count": 308,
+            "feasible_candidate_count": 0,
+            "status": "no_feasible_strategy",
+            "maximum_expected_profit": 21.344952000000006,
+            "maximum_fill_rate_pct": 78.79051887799042,
+            "recommendation": null
+        },
+        {
+            "fixed_cost": 50.0,
+            "fixed_cost_reduction": 50.0,
+            "candidate_count": 308,
+            "feasible_candidate_count": 0,
+            "status": "no_feasible_strategy",
+            "maximum_expected_profit": 46.34495200000001,
+            "maximum_fill_rate_pct": 78.79051887799042,
+            "recommendation": null
+        },
+        {
+            "fixed_cost": 25.0,
+            "fixed_cost_reduction": 75.0,
+            "candidate_count": 308,
+            "feasible_candidate_count": 0,
+            "status": "no_feasible_strategy",
+            "maximum_expected_profit": 71.34495200000002,
+            "maximum_fill_rate_pct": 78.79051887799042,
+            "recommendation": null
+        },
+        {
+            "fixed_cost": 0.0,
+            "fixed_cost_reduction": 100.0,
+            "candidate_count": 308,
+            "feasible_candidate_count": 0,
+            "status": "no_feasible_strategy",
+            "maximum_expected_profit": 96.34495200000002,
+            "maximum_fill_rate_pct": 78.79051887799042,
+            "recommendation": null
+        }
+    ],
+    "highest_tested_feasible_fixed_cost": null,
+    "limitations": [
+        "Historical recorded sales are a proxy for potential demand.",
+        "Price elasticity, operating costs and inventory levels are business assumptions.",
+        "Historical forecast errors may not represent future trading conditions.",
+        "Optimization is limited to the evaluated price and inventory grid.",
+        "Counterfactual results are conditional simulations, not verified real-world effects.",
+        "The highest tested feasible fixed cost is not an exact feasibility threshold."
+    ]
+}

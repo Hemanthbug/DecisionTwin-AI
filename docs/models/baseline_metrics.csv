@@ -1,0 +1,7 @@
+model,evaluation,mae,rmse,wape,bias,r2,records
+moving_average_28,all_validation_origins,290.457273,485.076271,55.966949,-23.363636,0.19924,1100
+historical_mean,all_validation_origins,315.968507,495.974751,60.882598,53.932422,0.162853,1100
+previous_week,all_validation_origins,354.677273,573.104238,68.341222,-30.337273,-0.117763,1100
+moving_average_28,non_overlapping_weekly,280.521875,389.057598,55.94284,0.09375,0.130553,160
+historical_mean,non_overlapping_weekly,297.411308,391.291372,59.311001,71.468672,0.120541,160
+previous_week,non_overlapping_weekly,334.875,483.869882,66.782166,-23.5625,-0.344846,160

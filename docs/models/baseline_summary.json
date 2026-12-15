@@ -1,0 +1,71 @@
+{
+    "forecast_horizon_days": 7,
+    "target": "target_sales_next_7_days",
+    "selection_metric": "mae",
+    "selection_evaluation": "non_overlapping_weekly",
+    "best_baseline": "moving_average_28",
+    "best_baseline_mae": 280.521875,
+    "test_evaluated": false,
+    "results": [
+        {
+            "model": "moving_average_28",
+            "evaluation": "all_validation_origins",
+            "mae": 290.457273,
+            "rmse": 485.076271,
+            "wape": 55.966949,
+            "bias": -23.363636,
+            "r2": 0.19924,
+            "records": 1100
+        },
+        {
+            "model": "historical_mean",
+            "evaluation": "all_validation_origins",
+            "mae": 315.968507,
+            "rmse": 495.974751,
+            "wape": 60.882598,
+            "bias": 53.932422,
+            "r2": 0.162853,
+            "records": 1100
+        },
+        {
+            "model": "previous_week",
+            "evaluation": "all_validation_origins",
+            "mae": 354.677273,
+            "rmse": 573.104238,
+            "wape": 68.341222,
+            "bias": -30.337273,
+            "r2": -0.117763,
+            "records": 1100
+        },
+        {
+            "model": "moving_average_28",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 280.521875,
+            "rmse": 389.057598,
+            "wape": 55.94284,
+            "bias": 0.09375,
+            "r2": 0.130553,
+            "records": 160
+        },
+        {
+            "model": "historical_mean",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 297.411308,
+            "rmse": 391.291372,
+            "wape": 59.311001,
+            "bias": 71.468672,
+            "r2": 0.120541,
+            "records": 160
+        },
+        {
+            "model": "previous_week",
+            "evaluation": "non_overlapping_weekly",
+            "mae": 334.875,
+            "rmse": 483.869882,
+            "wape": 66.782166,
+            "bias": -23.5625,
+            "r2": -0.344846,
+            "records": 160
+        }
+    ]
+}

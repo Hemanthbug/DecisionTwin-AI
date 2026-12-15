@@ -1,0 +1,12 @@
+{
+    "files_reviewed": 91,
+    "file_findings": [],
+    "demo_data": {
+        "products": 20,
+        "private_field_findings": [],
+        "demo_size_bytes": 300493,
+        "historical_demo": true
+    },
+    "passed": true,
+    "limitations": "Pattern-based local audit only. Manual review and dependency auditing are still required."
+}

@@ -1,0 +1,6 @@
+fixed_cost,fixed_cost_reduction,candidate_count,feasible_candidate_count,status,maximum_expected_profit,maximum_fill_rate_pct
+100.0,0.0,308,0,no_feasible_strategy,-3.655047999999989,78.79051887799042
+75.0,25.0,308,0,no_feasible_strategy,21.344952000000006,78.79051887799042
+50.0,50.0,308,0,no_feasible_strategy,46.34495200000001,78.79051887799042
+25.0,75.0,308,0,no_feasible_strategy,71.34495200000002,78.79051887799042
+0.0,100.0,308,0,no_feasible_strategy,96.34495200000002,78.79051887799042

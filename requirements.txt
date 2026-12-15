@@ -1,0 +1,27 @@
+# Data engineering
+numpy
+pandas
+polars
+pyarrow
+duckdb
+openpyxl
+requests
+
+# Statistics and machine learning
+scipy
+scikit-learn
+
+# Data visualization
+matplotlib
+seaborn
+plotly
+
+# Development
+jupyterlab
+ipykernel
+
+# Code quality and testing
+pytest
+pytest-cov
+ruff
+python-dotenv

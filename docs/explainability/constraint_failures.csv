@@ -1,0 +1,4 @@
+constraint,violating_candidates,passing_candidates,violation_pct
+expected_profit,308,0,100.0
+fill_rate,308,0,100.0
+loss_probability,308,0,100.0
