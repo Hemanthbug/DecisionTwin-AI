@@ -1,30 +1,38 @@
 # DecisionTwin AI
 
-### Uncertainty-Aware Retail Decision Intelligence Platform
+**AWS Amplify Your Ideas hackathon submission** · [Live dashboard](https://decisiontwin-ai.amplify.app/) · [GitHub repository](https://github.com/Hemanthbug/DecisionTwin-AI)
 
-DecisionTwin AI transforms historical retail transactions
-into actionable, risk-aware business decision insights
-through sales forecasting, digital twin simulation,
-Monte Carlo uncertainty modeling, constrained mathematical
-optimization, and explainable counterfactual analysis.
+DecisionTwin AI helps a retailer choose a selling price and reorder quantity when
+sales are uncertain. It combines historical sales forecasts, an interactive
+business simulator, Monte Carlo risk analysis and constrained optimization.
 
-Rather than relying on a single sales prediction, the
-platform evaluates how pricing, procurement, inventory,
-and operating expenses interact under uncertain sales
-conditions.
+**Would you place the order?** For the default product, the point forecast
+implies a **£28.11 operating profit**. Across 10,000 simulated outcomes the
+same plan has an **expected loss of £29.87** and a **50.86% chance of loss**.
+The optimizer tests 308 alternatives and explains why none meets every
+constraint. These are historical demonstration results with illustrative costs.
+
+![DecisionTwin AI overview with historical sales, scenario metrics and the seven-day forecast](docs/screenshots/submission/overview.png)
+
+## Try the demo
+
+1. Open the [dashboard](https://decisiontwin-ai.amplify.app/) with product **84077**. Switch between daily and weekly sales, then inspect the separate seven-day forecast.
+2. In **Digital Twin**, change the selling price from £0.29 to £0.32. In **Risk Analysis**, inspect the distribution and the probability of finishing below a profit target.
+3. Reset product assumptions in **Digital Twin**. In **Optimizer**, compare reorder quantities at different prices. Selecting a point previews its assumptions. Only **Apply scenario** changes the active inputs.
+4. Run optimization with the defaults. In **Decision Insights**, inspect the binding constraints and run the fixed-cost counterfactual.
+
+[Setup](#getting-started) · [Model evaluation](#selected-model-performance) · [Benchmarks](#demonstration-results) · [Tests](#automated-testing) · [AWS deployment](#aws-amplify-deployment)
 
 ## Project Status
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-blue)
-![Tests](https://img.shields.io/badge/tests-90%20passed-brightgreen)
 ![Database](https://img.shields.io/badge/database-DuckDB-yellow)
-![Deployment](https://img.shields.io/badge/AWS%20Amplify-Planned-orange)
+![Deployment](https://img.shields.io/badge/AWS%20Amplify-Production-green)
 
-- Live application: Deployment pending
-- Hackathon: AWS Amplify Your Ideas
-- Application type: Historical retail decision-support demo
+The historical demo is live on AWS Amplify. The submission build passed
+41 frontend unit tests and 12 Chromium end-to-end tests.
 
 ## The Problem
 
@@ -107,26 +115,30 @@ flowchart TD
     F[Residual Calibration]
     G[Python Simulation and Optimization]
     H[Browser-Compatible JSON Export]
-    I[React and TypeScript Dashboard]
-    J[Weighted Monte Carlo Engine]
-    K[Web Worker Optimization]
-    L[Explainable Decision Insights]
-    M[AWS Amplify Hosting - Planned]
+    I[React and TypeScript dashboard]
+    J[Web Workers for weighted simulation and grid search]
+    K[Constraint checks and decision insights]
+    L[Vite production build]
+    M[AWS Amplify Gen 3 static hosting]
 
     A --> B --> C --> D --> E --> F
-    F --> G --> H --> I
-    I --> J --> K --> L
-    I --> M
+    F --> G --> H --> L --> M
+    M --> I
+    I -->|Scenario and constraints| J
+    J -->|Weighted results| K
+    K --> I
 ```
 
-The Python environment performs offline research,
-data processing, model evaluation, and benchmark generation.
+**Offline pipeline.** Python prepares transactions, evaluates models, calibrates
+uncertainty and generates numerical benchmarks. The [exporter](src/export/export_demo_data.py)
+writes product history, forecasts, assumptions and weighted residuals to
+[the demonstration dataset](frontend/public/data/decisiontwin-demo.json).
 
-The production application executes forecasting-related
-calculations, simulation, optimization, and explanations
-locally within the browser.
-
-A dedicated production Python API server is not required.
+**Browser runtime.** Amplify serves the Vite build. React loads the validated
+export and shares the active product and scenario across views. TypeScript
+calculates point outcomes. [Web Workers](frontend/src/workers) run simulations,
+optimization and sensitivity analysis. The browser discards stale responses
+when inputs change. The demo needs no production Python server or live DuckDB connection.
 
 ## Technology Stack
 
@@ -139,10 +151,10 @@ A dedicated production Python API server is not required.
 | Statistical Modeling | Empirical residual bootstrapping |
 | Optimization | Constrained discrete grid search |
 | Frontend | React, TypeScript, Vite |
-| Visualization | Recharts, Matplotlib |
+| Visualization | Recharts, SVG, Matplotlib |
 | Background Computing | Web Workers |
 | Testing | Pytest, Vitest, Playwright |
-| Cloud Hosting | AWS Amplify (planned) |
+| Cloud Hosting | AWS Amplify Gen 3, Basic plan |
 | Version Control | Git, GitHub |
 
 ## Dataset
@@ -191,6 +203,24 @@ facts and analytical views.
 Customer and invoice identifiers are not included in
 the exported public demonstration dataset.
 
+### SQL pipeline
+
+[Warehouse construction](src/warehouse/build_warehouse.py) loads the reconciled
+Parquet file into `fact_transactions`, then executes [schema.sql](database/schema.sql).
+The schema separates sales, cancellations and records requiring review.
+`vw_daily_product_sales` groups transactions by product and calendar date.
+It tracks gross units, cancellations, net units and sales value separately.
+Daily selling price is gross sales value divided by gross units, with a null
+price when no units sold. The forecast target uses **gross units sold**.
+
+The [daily panel](docs/features/daily_dataset_summary.json) contains 14,288
+product-days, including 4,399 days with zero recorded sales. The
+[feature pipeline](src/features/build_features.py) uses lagged sales, rolling
+statistics, price history, cancellation history and calendar features.
+After warm-up and split-boundary exclusions, the
+[feature report](docs/features/feature_summary.json) records 11,788 training,
+1,100 validation and 480 test rows.
+
 ## Forecasting Methodology
 
 The following forecasting methods were evaluated:
@@ -209,7 +239,23 @@ The 28-day moving average achieved the lowest weekly
 validation MAE among the evaluated candidates and was
 selected for the demonstration.
 
+The target sums sales over seven consecutive days. The selected forecast
+multiplies the preceding 28-day daily mean by seven. The dashboard displays
+one weekly total. It does not allocate predicted sales to individual days.
+
+Training targets end by August 31, 2011. Validation covers September and
+October, followed by the November holdout. A target window must fit wholly
+inside its split. [Calibration](src/models/calibrate_forecast.py) uses weekly
+training residuals (actual minus predicted sales). Adding each product’s
+5th and 95th residual percentiles to its forecast and flooring both bounds
+at zero gives the nominal 90% empirical interval.
+
 ### Selected Model Performance
+
+The table uses **non-overlapping weekly forecasts** across 20 products.
+See the [validation comparison](docs/models/model_comparison.csv) for 160
+validation forecasts and the [held-out report](docs/models/final_test_summary.json)
+for 80 test forecasts. The report separately lists all 480 overlapping test origins.
 
 | Evaluation Metric | Result |
 |---|---:|
@@ -221,9 +267,11 @@ selected for the demonstration.
 | Nominal prediction interval coverage | 90% |
 | Observed weekly test interval coverage | 86.25% |
 
-The results demonstrate substantial forecasting
-uncertainty. They are not presented as evidence of
-high-accuracy forecasting.
+Weekly mean absolute error (MAE) rose from 280.52 to 364.49 units.
+Weighted absolute percentage error (WAPE) divides total absolute error by
+total actual sales. The interval covered 69 of 80 weekly test outcomes,
+below its nominal 90% coverage. Each product contributed only four weekly
+test forecasts.
 
 The simpler model outperforming the more complex models
 is an important empirical finding of this project.
@@ -270,9 +318,20 @@ This allows the browser to evaluate equivalent weighted
 business outcomes rather than expanding all bootstrap
 draws for each strategy.
 
+The [business engine](frontend/src/engine/business.ts) adds each residual
+to the forecast, floors the result at zero, applies the price multiplier,
+rounds demand to whole units and caps sales at available stock. The
+[simulation engine](frontend/src/engine/monteCarlo.ts) uses the same weighted
+draws across strategies. For a profit threshold, the empirical cumulative
+probability is the weight of outcomes at or below that threshold divided by
+total weight. Changing histogram bins leaves this probability unchanged.
+
 ## Risk-Aware Optimization
 
-The optimization engine maximizes:
+The [optimizer](frontend/src/engine/optimizer.ts) evaluates discrete price and
+order combinations. It checks price bounds, procurement budget, available
+inventory, maximum loss probability, minimum expected fill rate and minimum
+expected profit. Among feasible candidates it maximizes the following score.
 
     Objective = (1 - Risk Aversion) * Expected Profit
                 + Risk Aversion * CVaR
@@ -289,7 +348,7 @@ an infeasible strategy as a recommendation.
 
 ## Demonstration Results
 
-The default demonstration uses product 84077:
+The [saved optimization benchmark](docs/optimization/optimization_summary.json) uses product 84077,
 
 WORLD WAR 2 GLIDERS ASSTD DESIGNS
 
@@ -360,6 +419,20 @@ originate from different candidate strategies.
 ### Risk-Return Trade-off
 
 ![Risk Return](docs/simulation/figures/risk_return_tradeoff.png)
+
+## Dashboard screenshots
+
+These are Playwright captures from the local production build. The scenarios
+vary across screenshots. The [browser tests](frontend/e2e/dashboard.e2e.ts)
+record the interactions that produced them.
+
+![Optimizer showing multiple reorder quantities, feasibility markers and an unapplied scenario preview](docs/screenshots/submission/multi-series.png)
+
+![Weighted profit histogram and empirical cumulative probability after the price adjustment](docs/screenshots/submission/risk-analysis.png)
+
+[Digital Twin](docs/screenshots/submission/digital-twin.png) ·
+[Decision Insights](docs/screenshots/submission/decision-insights.png) ·
+[Mobile overview](docs/screenshots/submission/mobile-overview.png)
 
 ## Application Workspace
 
@@ -436,9 +509,12 @@ Tested environment:
 - Node.js 24.24.0
 - npm 11.21.3
 
-From the repository root:
+For a fresh checkout, run the following commands. If you already have the
+repository, start at its root and skip the first two lines.
 
 ```bash
+git clone https://github.com/Hemanthbug/DecisionTwin-AI.git
+cd DecisionTwin-AI
 cd frontend
 npm ci
 npm run dev
@@ -447,6 +523,8 @@ npm run dev
 Open http://127.0.0.1:5178 in your browser.
 
 ### Production Build
+
+Run from `frontend/`. The preview server listens on http://127.0.0.1:4178.
 
 ```bash
 npm run build
@@ -492,7 +570,53 @@ python -m src.validation.data_quality_audit
 python -m src.transformation.clean_retail_data
 python -m src.warehouse.build_warehouse
 python -m src.analytics.business_analytics
-python -m src.features.build_daily_dataset
+```
+
+Build the daily inputs in the same Python environment. The checked-in
+`build_daily_dataset.py` and `build_features.py` both **read** the daily
+panel. This reconstruction uses the published list of 20 products, starts
+each series on its first recorded sale and fills calendar gaps through
+November 30. It creates the columns needed by the downstream scripts.
+
+```bash
+python - <<'PYTHON'
+import json
+from pathlib import Path
+import duckdb
+
+ids = json.loads(Path("docs/features/daily_dataset_summary.json").read_text())["product_ids"]
+out = Path("data/processed/daily_product_panel.parquet")
+out.parent.mkdir(parents=True, exist_ok=True)
+if out.exists():
+    raise FileExistsError(out)
+with duckdb.connect("database/decisiontwin.duckdb", read_only=True) as db:
+    panel = db.execute("""
+        WITH starts AS (
+            SELECT product_id, min(sales_date) AS first_day
+            FROM vw_daily_product_sales
+            WHERE product_id IN (SELECT unnest(?)) AND gross_units_sold > 0
+            GROUP BY product_id
+        ), calendar AS (
+            SELECT product_id, day::DATE AS sales_date
+            FROM starts, generate_series(first_day, DATE '2011-11-30', INTERVAL 1 DAY) AS t(day)
+        )
+        SELECT sales_date, product_id,
+               coalesce(gross_units_sold, 0)::BIGINT AS gross_units_sold,
+               coalesce(cancelled_units, 0)::BIGINT AS cancelled_units,
+               coalesce(gross_sales_value, 0) AS gross_sales_value,
+               weighted_average_selling_price
+        FROM calendar LEFT JOIN vw_daily_product_sales USING (product_id, sales_date)
+        ORDER BY product_id, sales_date
+    """, [ids]).df()
+assert len(panel) == 14288 and panel.product_id.nunique() == 20
+panel.to_parquet(out, index=False)
+PYTHON
+```
+
+Continue from the repository root. The final export regenerates the
+frontend demo JSON. Rebuild the frontend to serve the regenerated data.
+
+```bash
 python -m src.features.build_features
 python -m src.models.train_baselines
 python -m src.models.train_models
@@ -515,10 +639,11 @@ complete pipeline.
 
 | Testing Layer | Passing Tests |
 |---|---:|
-| Python unit tests | 59 |
-| TypeScript unit tests | 24 |
-| Playwright browser tests | 7 |
-| Total | 90 |
+| Frontend unit tests (Vitest) | 41 |
+| End-to-end tests (Playwright, Chromium) | 12 |
+
+The earlier Python test report recorded 59 passing tests. That count is
+separate from the frontend submission checks.
 
 ### Python
 
@@ -539,7 +664,7 @@ npm run build
 
 ### Browser Testing
 
-Install the isolated Chromium testing browser:
+From `frontend/`, stop any manual preview server on port 4178. Playwright starts its own server using the production build.
 
 ```bash
 PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium
@@ -570,15 +695,62 @@ Verification includes:
 
 ## AWS Amplify Deployment
 
-The application is designed for deployment using AWS
-Amplify Hosting and the AWS Agent Toolkit Amplify skill.
+| Submission detail | Verified value or configuration |
+|---|---|
+| Production application | [decisiontwin-ai.amplify.app](https://decisiontwin-ai.amplify.app/) |
+| Amplify app and environment | `decisiontwin-ai` / `production` |
+| Region and plan | `us-east-2` · Basic |
+| Active deployment | [`mzxx7o693e`](https://mzxx7o693e--decisiontwin-ai.amplify.app/) · `SUCCEEDED` |
+| Production check | HTTP 200 at the root URL on December 18, 2026 |
+| Successful preview | [`mfher0bnpk`](https://mfher0bnpk--decisiontwin-ai.amplify.app/) |
+| Frontend configuration | [amplify.jsonc](frontend/amplify.jsonc) · Vite output `frontend/dist/` |
 
-The deployment architecture avoids a dedicated production
-Python server by executing the decision engine in the
-browser.
+The release uses a static frontend. Vite bundles the React application,
+worker scripts and public data. During preflight, all nine local build files
+matched the successful preview byte for byte. Production uses an instant
+rollout. Git push and pull-request deployment triggers were disabled at
+verification. Publishing a README change does not trigger a production build.
 
-The public deployment, hosting configuration, and
-deployment evidence will be documented after verification.
+### AWS Agent Toolkit evidence
+
+- **Installation.** The local installation inventory lists `aws-amplify` for
+  Universal agents (including Codex) and Claude Code. The installed Codex
+  skill at `~/.agents/skills/aws-amplify/SKILL.md` reports v3. Its SHA-256
+  matches the December 15 preflight record,
+  `14ff3d0279a0b3cd783ef6f13881cd97fbfe05a9ff7fe2bf0679a6974cfff551`.
+- **Usage.** The agent read the installed skill, identified Gen 3 from the
+  frontend configuration and consulted the app, environment, deployment
+  and prebuilt deployment references. AWS CLI 2.43.7 was used to check
+  access, app settings, the preview and production status. The local
+  installation and preflight records are excluded from Git. The checks
+  below omit account identifiers, credentials and local profile names.
+- **Production verification.** The deployment lookup and environment lookup
+  both returned `mzxx7o693e` with status `SUCCEEDED`. The public HTTP check
+  verified the stable URL independently. The installation record alone
+  does not establish who initiated the production upload.
+
+With authorized AWS credentials, run these read-only checks from the repository root.
+
+```bash
+cd frontend
+aws --version
+aws amplifygen3 app list --region us-east-2
+aws sts get-caller-identity --region us-east-2 --query Account --output text > /dev/null
+aws amplifygen3 app get --app decisiontwin-ai --region us-east-2
+aws amplifygen3 env get --app decisiontwin-ai --env production --region us-east-2
+aws amplifygen3 deployment get --app decisiontwin-ai --env production --id mzxx7o693e --region us-east-2
+curl -sS -o /dev/null -w '%{http_code}\n' https://decisiontwin-ai.amplify.app/
+```
+
+### Hosting cost assumptions
+
+The December 15 console preflight recorded a **$0 monthly Basic subscription**,
+overages disabled, 100 GB of transfer and 1,000,000 requests. The demo assumes
+traffic stays within those recorded allowances and requires no separate
+hosted database or inference endpoint. This is a planning assumption, not
+a billing statement. Check the account console and [AWS pricing and spend
+limits](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html)
+before increasing traffic or enabling paid services.
 
 ## Security and Privacy
 
@@ -616,6 +788,15 @@ assessment.
 - The platform is a decision-support demonstration,
   not a guarantee of profitable business outcomes.
 
+## Future improvements
+
+- Evaluate rolling forecast windows across more seasons and products, and
+  report coverage by product and sales volume.
+- Incorporate inventory snapshots and stockout records to estimate missed sales.
+- Estimate price response from controlled experiments and validate it on new data.
+- Extend the decision grid to include supplier lead times and shared budgets
+  across products. Compare the resulting policies against observed outcomes.
+
 ## Dataset Attribution
 
 Chen, D. (2012). Online Retail II.
@@ -631,6 +812,8 @@ https://creativecommons.org/licenses/by/4.0/
 The original dataset was transformed, reconciled,
 filtered, aggregated, and used to construct forecasting
 and simulation artifacts.
+
+The dataset license applies to the source data. No separate software license is specified in the repository root.
 
 ## Project Vision
 
