@@ -1,5 +1,12 @@
 import type { DemoData } from "../types";
 
+function isIsoDate(value: string): boolean {
+  const date = new Date(`${value}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && !Number.isNaN(date.getTime())
+    && date.toISOString().slice(0, 10) === value;
+}
+
 export async function loadDemoData(
   signal?: AbortSignal
 ): Promise<DemoData> {
@@ -21,12 +28,15 @@ export async function loadDemoData(
     throw new Error("Unsupported data schema.");
   }
 
-  if (!Array.isArray(data.products)) {
-    throw new Error("Invalid product catalog.");
+  if (
+    !Number.isSafeInteger(data.forecast_horizon_days)
+    || data.forecast_horizon_days <= 0
+  ) {
+    throw new Error("Invalid forecast horizon.");
   }
 
-  if (data.products.length !== 20) {
-    throw new Error("Unexpected product count.");
+  if (!Array.isArray(data.products) || data.products.length === 0) {
+    throw new Error("Invalid product catalog.");
   }
 
   const ids = new Set(
@@ -41,19 +51,63 @@ export async function loadDemoData(
     throw new Error("Default product is missing.");
   }
 
+  if (
+    !Number.isSafeInteger(data.simulation_count)
+    || data.simulation_count <= 0
+  ) {
+    throw new Error("Invalid simulation count.");
+  }
+
   for (const product of data.products) {
 
-    if (product.history.length !== 90) {
+    if (!Array.isArray(product.history)) {
       throw new Error(
-        `Incomplete history for ${product.product_id}.`
+        `Invalid history for ${product.product_id}.`
       );
+    }
+
+    const observedDates = new Set<string>();
+    for (const observation of product.history) {
+      if (
+        !isIsoDate(observation.date)
+        || !Number.isFinite(observation.units_sold)
+        || !Number.isFinite(observation.cancelled_units)
+        || !Number.isFinite(observation.gross_sales_value)
+        || (
+          observation.selling_price !== null
+          && !Number.isFinite(observation.selling_price)
+        )
+      ) {
+        throw new Error(
+          `Invalid historical observation for ${product.product_id}.`
+        );
+      }
+      if (observedDates.has(observation.date)) {
+        throw new Error(
+          `Duplicate historical date for ${product.product_id}.`
+        );
+      }
+      observedDates.add(observation.date);
     }
 
     if (
       !Number.isFinite(product.forecast.baseline_weekly_sales)
       || product.forecast.baseline_weekly_sales < 0
+      || !isIsoDate(product.forecast.as_of_date)
+      || !isIsoDate(product.forecast.forecast_start)
+      || !isIsoDate(product.forecast.forecast_end)
     ) {
       throw new Error("Invalid forecast.");
+    }
+
+    const forecastDays = Math.floor(
+      (
+        new Date(`${product.forecast.forecast_end}T00:00:00Z`).getTime()
+        - new Date(`${product.forecast.forecast_start}T00:00:00Z`).getTime()
+      ) / 86_400_000
+    ) + 1;
+    if (forecastDays !== data.forecast_horizon_days) {
+      throw new Error("Forecast dates do not match the configured horizon.");
     }
 
     const samples = product.uncertainty.bootstrap;
@@ -79,7 +133,12 @@ export async function loadDemoData(
     }
 
     if (
-      product.prediction_interval.lower
+      !Number.isFinite(product.prediction_interval.lower)
+      || !Number.isFinite(product.prediction_interval.upper)
+      || !Number.isFinite(product.prediction_interval.nominal_coverage_pct)
+      || product.prediction_interval.nominal_coverage_pct <= 0
+      || product.prediction_interval.nominal_coverage_pct > 100
+      || product.prediction_interval.lower
       > product.prediction_interval.upper
     ) {
       throw new Error("Invalid prediction interval.");

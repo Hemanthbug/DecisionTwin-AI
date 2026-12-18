@@ -1,3 +1,6 @@
+import NumberField from "../components/NumberField";
+import { useMemo } from "react";
+
 import type {
   DemoData,
   RetailProduct,
@@ -6,6 +9,7 @@ import type {
 } from "../types";
 
 import type {
+  EvaluatedCandidate,
   OptimizationResult,
 } from "../engine/optimizer";
 
@@ -20,9 +24,13 @@ import {
 } from "../engine/explainability";
 
 import { calculateOutcome } from "../engine/business";
+import Sensitivity from "../components/charts/Sensitivity";
+import InventoryDemandChart
+  from "../components/charts/InventoryDemandChart";
+import { ProfitHistogramChart } from "../components/charts/ProfitRiskCharts";
+import ConstraintActualLimitChart
+  from "../components/charts/ConstraintActualLimitChart";
 
-import SalesHistoryChart
-  from "../components/charts/SalesHistoryChart";
 
 import {
   formatCurrency as money,
@@ -51,11 +59,14 @@ interface Props {
     rows: WeightedOutcome[];
     summary: SimulationSummary;
   } | null;
+  simulationBusy: boolean;
+  simulationError: string | null;
 
   scenarioError: string | null;
   constraintsError: string | null;
 
   result: OptimizationResult | null;
+  baselineCandidate: EvaluatedCandidate | null;
   sensitivity: SensitivityResult[] | null;
 
   busy: boolean;
@@ -70,45 +81,6 @@ interface Props {
 
   onCancel: () => void;
   onReset: () => void;
-}
-
-
-function NumberField({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step = 1,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-}) {
-
-  return (
-    <label className="number-field">
-      <span>{label}</span>
-
-      <input
-        type="number"
-        value={Number.isFinite(value) ? value : ""}
-        min={min}
-        max={max}
-        step={step}
-        onChange={event => {
-          onChange(
-            event.target.value === ""
-              ? NaN
-              : event.target.valueAsNumber
-          );
-        }}
-      />
-    </label>
-  );
 }
 
 
@@ -130,108 +102,14 @@ function Stat({
   );
 }
 
-
-function ProfitHistogram({
-  rows,
-}: {
-  rows: WeightedOutcome[];
-}) {
-
-  const values = rows.map(
-    row => row.operating_profit
-  );
-
-  const minimum = Math.min(...values);
-  const maximum = Math.max(...values);
-
-  const binCount = minimum === maximum ? 1 : 12;
-
-  const width = maximum === minimum
-    ? 1
-    : (maximum - minimum) / binCount;
-
-  const bins = Array.from(
-    { length: binCount },
-    (_, index) => ({
-      lower: minimum + index * width,
-      upper: minimum + (index + 1) * width,
-      count: 0,
-    })
-  );
-
-  for (const row of rows) {
-
-    const index = Math.min(
-      binCount - 1,
-      Math.max(
-        0,
-        Math.floor(
-          (row.operating_profit - minimum) / width
-        )
-      )
-    );
-
-    bins[index].count += row.count;
-  }
-
-  const total = rows.reduce(
-    (sum, row) => sum + row.count,
-    0
-  );
-
-  return (
-    <section className="panel">
-
-      <h2>Simulated profit distribution</h2>
-
-      <p className="muted section-description">
-        Weighted frequency of {number(total)} bootstrap outcomes
-      </p>
-
-      <div className="histogram">
-
-        {bins.map((bin, index) => (
-
-          <div
-            className="histogram-row"
-            key={index}
-          >
-
-            <span>
-              {money(bin.lower)}
-              {" to "}
-              {money(
-                binCount === 1
-                  ? maximum
-                  : bin.upper
-              )}
-            </span>
-
-            <div className="histogram-track">
-              <div
-                className={
-                  bin.upper <= 0
-                    ? "histogram-bar loss-bar"
-                    : "histogram-bar"
-                }
-                style={{
-                  width: `${bin.count / total * 100}%`,
-                }}
-              />
-            </div>
-
-            <span>
-              {percent(bin.count / total * 100, 1)}
-            </span>
-
-          </div>
-
-        ))}
-
-      </div>
-
-    </section>
-  );
+function formatConstraintValue(
+  value: number | null,
+  unit: string
+): string {
+  if (value === null) return "N/A";
+  if (unit === "GBP") return money(value);
+  if (unit === "percentage points") return percent(value, 2);
+  return `${number(value, 2)} units`;
 }
 
 
@@ -255,7 +133,7 @@ function ForecastPage({ data, product }: Props) {
       <div className="metrics-grid">
 
         <Stat
-          label="Seven-day forecast"
+          label={`${data.forecast_horizon_days}-day forecast`}
           value={number(forecast.baseline_weekly_sales, 2)}
         />
 
@@ -280,7 +158,7 @@ function ForecastPage({ data, product }: Props) {
 
       <section className="panel">
 
-        <h2>Forecast planning period</h2>
+        <h2>{data.forecast_horizon_days}-day aggregate forecast · units</h2>
 
         <p className="section-description">
           {formatDate(forecast.forecast_start)}
@@ -296,11 +174,9 @@ function ForecastPage({ data, product }: Props) {
 
       </section>
 
-      <SalesHistoryChart history={product.history} />
-
       <section className="panel">
 
-        <h2>Product test performance</h2>
+        <h2>Product-level forecast accuracy</h2>
 
         <div className="statistics result-spacing">
 
@@ -310,8 +186,23 @@ function ForecastPage({ data, product }: Props) {
           </div>
 
           <div>
+            <dt>RMSE</dt>
+            <dd>{number(metrics.rmse, 2)}</dd>
+          </div>
+
+          <div>
             <dt>WAPE</dt>
             <dd>{percent(metrics.wape)}</dd>
+          </div>
+
+          <div>
+            <dt>Bias</dt>
+            <dd>{number(metrics.bias, 2)} units</dd>
+          </div>
+
+          <div>
+            <dt>R²</dt>
+            <dd>{metrics.r2 === null ? "N/A" : number(metrics.r2, 3)}</dd>
           </div>
 
           <div>
@@ -329,8 +220,10 @@ function ForecastPage({ data, product }: Props) {
         </div>
 
         <p className="muted section-description">
-          Product-level results are based on only four
-          non-overlapping test weeks.
+          MAE, RMSE, WAPE, bias, R² and interval coverage are measured
+          on the product's held-out weekly test observations
+          ({metrics.records} records). The aggregate forecast and empirical
+          interval above covers the full {data.forecast_horizon_days}-day planning period.
         </p>
 
       </section>
@@ -340,7 +233,7 @@ function ForecastPage({ data, product }: Props) {
         <h2>Model validation leaderboard</h2>
 
         <p className="muted section-description">
-          Weekly evaluation across all 20 products
+          Weekly evaluation across all {data.products.length} products
         </p>
 
         <div className="table-scroll">
@@ -393,8 +286,11 @@ function ForecastPage({ data, product }: Props) {
 function DigitalTwinPage(props: Props) {
 
   const {
+    product,
     scenario,
     simulation,
+    simulationBusy,
+    simulationError,
     scenarioError,
     onScenarioChange,
     onReset,
@@ -411,9 +307,10 @@ function DigitalTwinPage(props: Props) {
     });
   }
 
-  const outcome = simulation
-    ? calculateOutcome(scenario)
-    : null;
+  const outcome = useMemo(
+    () => scenarioError ? null : calculateOutcome(scenario),
+    [scenario, scenarioError]
+  );
 
   return (
     <>
@@ -566,14 +463,14 @@ function DigitalTwinPage(props: Props) {
 
       </div>
 
-      {scenarioError && (
+      {(scenarioError || simulationError) && (
         <div className="error-message" role="alert">
-          {scenarioError}
+          {scenarioError || simulationError}
         </div>
       )}
 
       {simulation && (
-
+        <div className="two-column-grid twin-results">
         <section className="panel">
 
           <h2>Uncertainty-adjusted outcomes</h2>
@@ -616,7 +513,14 @@ function DigitalTwinPage(props: Props) {
           </div>
 
         </section>
+        <InventoryDemandChart summary={simulation.summary}/>
+        </div>
+      )}
 
+      {simulationBusy && (
+        <p className="simulation-status" role="status" aria-live="polite">
+          Recalculating weighted outcomes for the current assumptions…
+        </p>
       )}
 
     </>
@@ -624,12 +528,25 @@ function DigitalTwinPage(props: Props) {
 }
 
 
-function RiskPage({ simulation, scenarioError }: Props) {
+function RiskPage({
+  constraints,
+  simulation,
+  simulationBusy,
+  scenarioError,
+  simulationError,
+}: Props) {
 
   if (!simulation) {
+    if (simulationBusy) {
+      return (
+        <p className="simulation-status" role="status" aria-live="polite">
+          Recalculating weighted risk outcomes for the current assumptions…
+        </p>
+      );
+    }
     return (
       <div className="error-message" role="alert">
-        {scenarioError || "Invalid business assumptions."}
+        {scenarioError || simulationError || "Simulation results are unavailable."}
       </div>
     );
   }
@@ -666,9 +583,9 @@ function RiskPage({ simulation, scenarioError }: Props) {
 
       </div>
 
-      <ProfitHistogram rows={rows} />
-
-      <section className="panel">
+      <ProfitHistogramChart rows={rows} defaultTarget={constraints.min_expected_profit} />
+      <div>
+        <section className="panel">
 
         <h2>Profit and inventory risk metrics</h2>
 
@@ -694,7 +611,8 @@ function RiskPage({ simulation, scenarioError }: Props) {
 
         </div>
 
-      </section>
+        </section>
+      </div>
 
     </>
   );
@@ -704,8 +622,10 @@ function RiskPage({ simulation, scenarioError }: Props) {
 function OptimizerPage(props: Props) {
 
   const {
+    product,
     constraints,
     result,
+
     busy,
     workerError,
     scenarioError,
@@ -799,6 +719,12 @@ function OptimizerPage(props: Props) {
 
   return (
     <>
+
+      {!scenarioError && !constraintsError && (
+        <Sensitivity scenario={props.scenario} baseline={product.default_scenario}
+          bootstrap={product.uncertainty.bootstrap} constraints={constraints}
+          apply={props.onScenarioChange}/>
+      )}
 
       <section className="panel">
 
@@ -1117,14 +1043,20 @@ function InsightsPage(props: Props) {
                       <td>{
                         check.actual === null
                           ? "N/A"
-                          : number(check.actual, 2)
+                          : formatConstraintValue(
+                            check.actual,
+                            check.unit
+                          )
                       }</td>
 
                       <td>
                         {check.direction === "maximum"
                           ? "Max "
                           : "Min "}
-                        {number(check.limit, 2)}
+                        {formatConstraintValue(
+                          check.limit,
+                          check.unit
+                        )}
                       </td>
 
                       <td className={
@@ -1140,7 +1072,10 @@ function InsightsPage(props: Props) {
                       <td>{
                         check.gap === null
                           ? "Undefined"
-                          : `${number(check.gap, 2)} ${check.unit}`
+                          : formatConstraintValue(
+                            check.gap,
+                            check.unit
+                          )
                       }</td>
 
                     </tr>
@@ -1152,6 +1087,8 @@ function InsightsPage(props: Props) {
               </table>
 
             </div>
+
+            <ConstraintActualLimitChart checks={checks} />
 
           </>
         )}
@@ -1318,7 +1255,7 @@ export default function DashboardPages(props: Props) {
         <div>
 
           <div className="eyebrow">
-            DECISION INTELLIGENCE WORKSPACE
+            RETAIL ANALYTICS
           </div>
 
           <h1>{props.page}</h1>
@@ -1332,7 +1269,7 @@ export default function DashboardPages(props: Props) {
         </div>
 
         <span className="status-label">
-          Historical demo
+          {props.data.demo_mode} dataset
         </span>
 
       </header>
@@ -1343,7 +1280,7 @@ export default function DashboardPages(props: Props) {
 
         Historical recorded sales ·
         Conditional economic assumptions ·
-        GBP · Seven-day horizon
+        {props.data.currency} · {props.data.forecast_horizon_days}-day horizon
 
       </footer>
 

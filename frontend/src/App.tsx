@@ -30,11 +30,15 @@ import type {
 
 import { loadDemoData } from "./services/demoData";
 
-import { simulateMonteCarlo } from "./engine/monteCarlo";
-
 import { validateConstraints } from "./engine/optimizer";
+import { calculateOutcome } from "./engine/business";
 
 import { useOptimization } from "./hooks/useOptimization";
+import { useSimulation } from "./hooks/useSimulation";
+import {
+  buildHistoryWindow,
+  historyWindowDays,
+} from "./components/charts/visualizationData";
 
 
 const Overview = lazy(
@@ -61,10 +65,14 @@ const navigation = [
 function Workspace({
   data,
   product,
-  onProductChange,
+  onProductChange, historyRangeDays, setHistoryRangeDays, salesPeriod, setSalesPeriod,
 }: {
   data: DemoData;
   product: RetailProduct;
+  historyRangeDays: number | null;
+  setHistoryRangeDays: (days: number | null) => void;
+  salesPeriod: "daily" | "weekly";
+  setSalesPeriod: (period: "daily" | "weekly") => void;
   onProductChange: (id: string) => void;
 }) {
 
@@ -84,30 +92,32 @@ function Workspace({
   const optimization = useOptimization();
 
   const bootstrap = product.uncertainty.bootstrap;
+  const allHistoricalObservations = useMemo(
+    () => data.products.flatMap(item => item.history),
+    [data.products]
+  );
+  const allHistoryWindow = useMemo(
+    () => buildHistoryWindow(allHistoricalObservations, null),
+    [allHistoricalObservations]
+  );
+  const availableHistoryDays = historyWindowDays(allHistoryWindow);
 
-  const computed = useMemo(() => {
-
+  const scenarioError = useMemo(() => {
     try {
-
-      return {
-        simulation: simulateMonteCarlo(
-          scenario,
-          bootstrap
-        ),
-        error: null,
-      };
-
+      calculateOutcome(scenario);
+      return null;
     } catch (error) {
-
-      return {
-        simulation: null,
-        error: error instanceof Error
-          ? error.message
-          : "Invalid business inputs.",
-      };
+      return error instanceof Error
+        ? error.message
+        : "Invalid business inputs.";
     }
+  }, [scenario]);
 
-  }, [scenario, bootstrap]);
+  const simulation = useSimulation(
+    scenario,
+    bootstrap,
+    scenarioError
+  );
 
   const constraintsError = useMemo(() => {
 
@@ -154,7 +164,7 @@ function Workspace({
     mode: "optimize" | "sensitivity"
   ) {
 
-    if (computed.error || constraintsError) return;
+    if (scenarioError || constraintsError) return;
 
     const initialOrder =
       product.default_scenario.reorder_quantity;
@@ -241,8 +251,8 @@ function Workspace({
           <Database size={18} />
 
           <div>
-            <strong>Online Retail II</strong>
-            <span>Historical dataset</span>
+            <strong>{data.data_source.name}</strong>
+            <span>{data.demo_mode} dataset</span>
           </div>
 
         </div>
@@ -251,43 +261,71 @@ function Workspace({
 
       <main className="main-content">
 
-        <header className="topbar">
+        <header className="topbar" aria-label="Workspace filters">
 
           <div className="topbar-title">
-            Retail analytics workspace
+            <SlidersHorizontal size={16} /> Workspace filters
           </div>
 
-          <div className="product-selector">
-
-            <label htmlFor="product-select">
-              Product
-            </label>
-
-            <select
-              id="product-select"
-              value={product.product_id}
-              onChange={event =>
-                onProductChange(event.target.value)
-              }
-            >
-
-              {data.products.map(item => (
-
-                <option
-                  key={item.product_id}
-                  value={item.product_id}
+          <div className="topbar-controls">
+            {page === "Overview" && (
+              <label className="product-selector" htmlFor="history-range">
+                <span>History</span>
+                <select
+                  id="history-range"
+                  aria-label="Historical date range"
+                  value={historyRangeDays ?? "all"}
+                  onChange={event => {
+                    const value = event.target.value;
+                    setHistoryRangeDays(
+                      value === "all" ? null : Number(value)
+                    );
+                  }}
                 >
+                  <option value="all">
+                    All history ({availableHistoryDays} days)
+                  </option>
+                  {[30, 60, 90]
+                    .filter(days => days <= availableHistoryDays)
+                    .map(days => (
+                      <option key={days} value={days}>
+                        Last {days} days
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
 
-                  {item.product_id}
-                  {" — "}
-                  {item.product_name}
+            <label className="product-selector" htmlFor="product-select">
+              <span>Product</span>
 
-                </option>
+              <select
+                id="product-select"
+                aria-label="Product"
+                value={product.product_id}
+                onChange={event =>
+                  onProductChange(event.target.value)
+                }
+              >
 
-              ))}
+                {data.products.map(item => (
 
-            </select>
+                  <option
+                    key={item.product_id}
+                    value={item.product_id}
+                  >
 
+                    {item.product_id}
+                    {" — "}
+                    {item.product_name}
+
+                  </option>
+
+                ))}
+
+              </select>
+
+            </label>
           </div>
 
         </header>
@@ -303,6 +341,12 @@ function Workspace({
             <Overview
               data={data}
               product={product}
+              historyRangeDays={historyRangeDays}
+              salesPeriod={salesPeriod}
+              {...{scenario, simulation}}
+              onScenarioChange={updateScenario}
+              onReset={() => updateScenario({...product.default_scenario})}
+              onSalesPeriodChange={setSalesPeriod}
             />
 
           ) : (
@@ -315,11 +359,14 @@ function Workspace({
               scenario={scenario}
               constraints={constraints}
 
-              simulation={computed.simulation}
-              scenarioError={computed.error}
+              simulation={simulation.result}
+              simulationBusy={simulation.busy}
+              simulationError={simulation.error}
+              scenarioError={scenarioError}
               constraintsError={constraintsError}
 
               result={optimization.result}
+              baselineCandidate={optimization.baselineCandidate}
               sensitivity={optimization.sensitivity}
 
               busy={optimization.busy}
@@ -348,6 +395,12 @@ export default function App() {
 
   const [data, setData] =
     useState<DemoData | null>(null);
+
+  const [historyRangeDays, setHistoryRangeDays] =
+    useState<number | null>(null);
+
+  const [salesPeriod, setSalesPeriod] =
+    useState<"daily" | "weekly">("daily");
 
   const [productId, setProductId] = useState("");
 
@@ -434,6 +487,7 @@ export default function App() {
       key={product.product_id}
       data={data}
       product={product}
+      {...{historyRangeDays, setHistoryRangeDays, salesPeriod, setSalesPeriod}}
       onProductChange={setProductId}
     />
 

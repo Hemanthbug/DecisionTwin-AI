@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import type {
+  EvaluatedCandidate,
   OptimizationResult,
 } from "../engine/optimizer";
 
@@ -13,7 +14,7 @@ import type {
 } from "../engine/explainability";
 
 import type {
-  WorkerRequest,
+  OptimizationWorkerRequest,
   WorkerResponse,
 } from "../workers/optimization.worker";
 
@@ -23,6 +24,9 @@ export function useOptimization() {
 
   const [result, setResult] =
     useState<OptimizationResult | null>(null);
+
+  const [baselineCandidate, setBaselineCandidate] =
+    useState<EvaluatedCandidate | null>(null);
 
   const [sensitivity, setSensitivity] =
     useState<SensitivityResult[] | null>(null);
@@ -45,17 +49,19 @@ export function useOptimization() {
     cancel();
 
     setResult(null);
+    setBaselineCandidate(null);
     setSensitivity(null);
     setError(null);
   }
 
-  function run(request: WorkerRequest) {
+  function run(request: OptimizationWorkerRequest) {
 
     cancel();
     setError(null);
 
     if (request.mode === "optimize") {
       setResult(null);
+      setBaselineCandidate(null);
     } else {
       setSensitivity(null);
     }
@@ -109,9 +115,10 @@ export function useOptimization() {
 
       if (message.kind === "optimization") {
         setResult(message.result);
+        setBaselineCandidate(message.baseline);
       } else if (message.kind === "sensitivity") {
         setSensitivity(message.result);
-      } else {
+      } else if (message.kind === "error") {
         setError(message.message);
       }
 
@@ -152,6 +159,7 @@ export function useOptimization() {
 
   return {
     result,
+    baselineCandidate,
     sensitivity,
     busy,
     error,

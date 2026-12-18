@@ -17,9 +17,7 @@ async function openDashboard(page: Page) {
   ).toBeVisible();
 
   await expect(
-    page.getByLabel("Product", {
-      exact: true,
-    })
+    page.getByRole("combobox", { name: "Product", exact: true })
   ).toHaveValue("84077");
 }
 
@@ -60,7 +58,7 @@ test("loads all dashboard pages and historical data",
 
     await expect(
       page.locator(".metric-card")
-        .filter({ hasText: "Seven-day sales forecast" })
+        .filter({ hasText: /\d+-day sales forecast/ })
         .getByText("1,067.75", {
         exact: true,
       })
@@ -167,7 +165,7 @@ test("updates deterministic and probabilistic outcomes",
 
     await expect(
       page.getByRole("heading", {
-        name: "Simulated profit distribution",
+        name: "Weighted profit distribution",
       })
     ).toBeVisible();
 
@@ -363,9 +361,7 @@ test("handles product switching and resets assumptions",
       exact: true,
     }).fill("0.32");
 
-    await page.getByLabel("Product", {
-      exact: true,
-    }).selectOption("22197");
+    await page.locator("#product-select").selectOption("22197");
 
     await expect(
       page.getByRole("heading", {
@@ -376,15 +372,13 @@ test("handles product switching and resets assumptions",
 
     await expect(
       page.locator(".metric-card")
-        .filter({ hasText: "Seven-day sales forecast" })
+        .filter({ hasText: /\d+-day sales forecast/ })
         .getByText("3,000.5", {
         exact: true,
       })
     ).toBeVisible();
 
-    await page.getByLabel("Product", {
-      exact: true,
-    }).selectOption("84077");
+    await page.locator("#product-select").selectOption("84077");
 
     await navigate(page, "Digital Twin");
 
@@ -462,9 +456,10 @@ test("renders the workspace at mobile screen widths",
 
     await openDashboard(page);
 
+    expect(await page.locator("#product-select").evaluate(el=>el.clientWidth)).toBeGreaterThan(200);
     await expect(
       page.locator(".metric-card")
-        .filter({ hasText: "Seven-day sales forecast" })
+        .filter({ hasText: /\d+-day sales forecast/ })
         .getByText("1,067.75", {
         exact: true,
       })
@@ -539,3 +534,149 @@ expect(fitsViewport).toBe(true);
 
   }
 );
+
+
+test("links filters, moving averages, scenario updates and stock shares",async({page})=>{
+  await openDashboard(page);
+  const history=page.getByLabel("Historical date range");
+  await history.selectOption("30");
+  await expect(page.getByRole("img",{name:/Daily recorded units sold chart across 30/})).toBeVisible();
+  await page.getByRole("button",{name:"Weekly"}).click();
+  await page.getByLabel("Sales metric").selectOption("revenue");
+  await expect(page.locator(".recharts-line-curve")).toBeVisible();
+  await page.getByLabel("Moving average").uncheck();
+  await expect(page.locator(".recharts-line-curve")).toHaveCount(0);
+  await navigate(page,"Forecast");
+  await expect(page.getByRole("heading",{name:/aggregate forecast/})).toBeVisible();
+  await page.getByRole("button",{name:"Overview"}).click();
+  await expect(history).toHaveValue("30");
+  await page.locator("#product-select").selectOption("22197");
+  await expect(history).toHaveValue("30");
+  await expect(page.getByRole("img",{name:/Weekly recorded units/})).toBeVisible();
+  const price=page.getByLabel("Selling price (£)",{exact:true});
+  await price.fill("0.31");
+  await price.fill("0.34");
+  await expect(page.locator(".scenario-strip")).toContainText(/Expected profit .*£/);
+  await navigate(page,"Digital Twin");
+  await expect(price).toHaveValue("0.34");
+  await page.getByLabel("Donut metric").selectOption("1");
+  await expect(page.getByRole("img",{name:/Demand fulfillment/})).toBeVisible();
+  await page.getByLabel("Opening inventory",{exact:true}).fill("0");
+  await page.getByLabel("Reorder quantity",{exact:true}).fill("0");
+  await page.getByLabel("Donut metric").selectOption("0");
+  await expect(page.getByText("No available inventory.")).toBeVisible();
+});
+
+test("keeps chart layouts within desktop, tablet, and mobile viewports",
+  async ({ page }) => {
+    await openDashboard(page);
+
+    for (const width of [1440, 768, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => page.evaluate(() =>
+        document.documentElement.scrollWidth <= window.innerWidth + 1
+      )).toBe(true);
+      await expect(
+        page.getByRole("img", {
+          name: /Daily recorded units sold chart/,
+        })
+      ).toBeVisible();
+    }
+  }
+);
+
+test("controls histogram, target, export and fullscreen",async({page})=>{
+  await openDashboard(page);
+  await navigate(page,"Risk Analysis");
+  await page.getByLabel("Histogram bins").selectOption("6");
+  await expect(page.getByRole("img",{name:/across 6 bins/})).toBeVisible();
+  await page.getByLabel("Profit target (£)").fill("47");
+  await expect(page.getByText(/Probability of profit ≤ £47/)).toBeVisible();
+  await page.getByLabel("Cumulative probability").uncheck();
+  await expect(page.getByText("Empirical CDF")).toHaveCount(0);
+  await page.getByRole("button",{name:"Fullscreen"}).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button",{name:"Exit fullscreen"})).toHaveCount(0);
+  const download=page.waitForEvent("download");
+  await page.getByText("Export JSON").click();
+  expect((await download).suggestedFilename()).toMatch(/json$/);
+  await page.getByText("Restore defaults").click();
+  await expect(page.getByLabel("Cumulative probability")).toBeChecked();
+});
+
+test("previews, applies and invalidates sensitivity results",async({page},info)=>{
+  await openDashboard(page);
+  await navigate(page,"Optimizer");
+  await page.getByLabel("Horizontal variable").selectOption("unit_cost");
+  await page.getByLabel("Horizontal variable").selectOption("selling_price");
+  await page.getByLabel("Series variable").selectOption("fixed_cost");
+  await page.getByLabel("Outcome metric").selectOption("expected_revenue");
+  const picker=page.getByRole("group",{name:"Visible series"});
+  const series=picker.getByRole("checkbox",{checked:true});
+  await expect(series).toHaveCount(3);
+  await expect(picker.getByRole("checkbox",{name:/current/})).toBeChecked();
+  const lines=page.locator(".series-canvas .recharts-line-curve");
+  await expect(lines).toHaveCount(3);
+  await series.first().uncheck();
+  await expect(lines).toHaveCount(2);
+  const cell=page.locator(".series-canvas g[role=button]").last();
+  await cell.hover();
+  await expect(page.getByRole("tooltip")).toContainText("Fixed expenses");
+  await expect(page.getByRole("tooltip")).toContainText("Expected revenue");
+  await cell.click();
+  await expect(page.locator(".preview")).toContainText("Expected revenue");
+  await navigate(page,"Digital Twin");
+  const price=page.getByLabel("Selling price (£)",{exact:true});
+  await expect(price).toHaveValue("0.29");
+  await navigate(page,"Optimizer");
+  await page.getByRole("button",{name:"Run optimization",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"No feasible strategy"})).toBeVisible();
+  await cell.click();
+  await page.screenshot({path:info.outputPath("multi-series.png")});
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.locator(".series-plot").screenshot({path:info.outputPath("mobile-series.png")});
+  await page.getByText("Apply scenario").click();
+  await expect(page.getByRole("heading",{name:"No feasible strategy"})).toHaveCount(0);
+  await expect(page.locator(".preview")).toHaveCount(0);
+  await page.getByRole("combobox",{name:"View",exact:true}).selectOption("curve");
+  await expect(page.getByText(/Original baseline/)).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator(".recharts-line-curve")).toBeVisible();
+  await page.screenshot({path:info.outputPath("mobile-curve.png")});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await navigate(page,"Digital Twin");
+  await expect(price).not.toHaveValue("0.29");
+});
+
+test("ignores an obsolete sensitivity worker reply after the next view loads", async ({page}) => {
+  await page.addInitScript(() => {
+    let intercepted = false;
+    const Original = window.Worker;
+    window.Worker = class extends Original {
+      override postMessage(...args: Parameters<Worker["postMessage"]>) {
+        const request = args[0];
+        if (!intercepted && request?.x && request?.y) {
+          intercepted = true;
+          const deliver = this.onmessage!;
+          this.onmessage = event => {
+            document.documentElement.dataset.held = "true";
+            window.addEventListener("release-response", () => deliver.call(this,event), {once:true});
+          };
+        }
+        super.postMessage(...args);
+      }
+    };
+  });
+  await openDashboard(page);
+  await navigate(page,"Optimizer");
+  await expect(page.locator("html")).toHaveAttribute("data-held","true");
+  await page.getByRole("combobox",{name:"View",exact:true}).selectOption("curve");
+  await expect(page.getByText(/Original baseline/)).toBeVisible();
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event("release-response"));
+    await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
+  await expect(page.getByText(/Original baseline/)).toBeVisible();
+  await expect(page.locator(".recharts-line-curve")).toBeVisible();
+});

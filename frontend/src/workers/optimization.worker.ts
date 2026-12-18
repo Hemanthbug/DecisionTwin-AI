@@ -5,7 +5,9 @@ import type {
 } from "../types";
 
 import {
+  evaluateCandidate,
   optimize,
+  type EvaluatedCandidate,
   type OptimizationResult,
 } from "../engine/optimizer";
 
@@ -13,8 +15,15 @@ import {
   fixedCostSensitivity,
   type SensitivityResult,
 } from "../engine/explainability";
+import { simulateMonteCarlo } from "../engine/monteCarlo";
 
-export interface WorkerRequest {
+export interface SimulationWorkerRequest {
+  mode: "simulation";
+  scenario: BusinessScenario;
+  bootstrap: BootstrapEntry[];
+}
+
+export interface OptimizationWorkerRequest {
   mode: "optimize" | "sensitivity";
   scenario: BusinessScenario;
   bootstrap: BootstrapEntry[];
@@ -22,10 +31,19 @@ export interface WorkerRequest {
   extraOrders: number[];
 }
 
+export type WorkerRequest =
+  | SimulationWorkerRequest
+  | OptimizationWorkerRequest;
+
 export type WorkerResponse =
+  | {
+      kind: "simulation";
+      result: ReturnType<typeof simulateMonteCarlo>;
+    }
   | {
       kind: "optimization";
       result: OptimizationResult;
+      baseline: EvaluatedCandidate;
     }
   | {
       kind: "sensitivity";
@@ -45,38 +63,46 @@ const scope = self as unknown as {
 };
 
 scope.onmessage = event => {
-
-  const {
-    mode,
-    scenario,
-    bootstrap,
-    constraints,
-    extraOrders,
-  } = event.data;
+  const request = event.data;
 
   try {
 
-    if (mode === "sensitivity") {
+    if (request.mode === "simulation") {
+
+      scope.postMessage({
+        kind: "simulation",
+        result: simulateMonteCarlo(
+          request.scenario,
+          request.bootstrap
+        ),
+      });
+
+    } else if (request.mode === "sensitivity") {
 
       scope.postMessage({
         kind: "sensitivity",
         result: fixedCostSensitivity(
-          scenario,
-          bootstrap,
-          constraints,
-          extraOrders
+          request.scenario,
+          request.bootstrap,
+          request.constraints,
+          request.extraOrders
         ),
       });
 
     } else {
-
+      const result = optimize(
+        request.scenario,
+        request.bootstrap,
+        request.constraints,
+        request.extraOrders
+      );
       scope.postMessage({
         kind: "optimization",
-        result: optimize(
-          scenario,
-          bootstrap,
-          constraints,
-          extraOrders
+        result,
+        baseline: evaluateCandidate(
+          request.scenario,
+          request.bootstrap,
+          request.constraints
         ),
       });
     }

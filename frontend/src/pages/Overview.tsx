@@ -1,3 +1,8 @@
+import NumberField from "../components/NumberField";
+import type { BusinessScenario } from "../types";
+import type { useSimulation } from "../hooks/useSimulation";
+import { Progress } from "../components/charts/InventoryDemandChart";
+import { useMemo } from "react";
 import {
   TrendingUp,
   Package,
@@ -19,17 +24,32 @@ import {
   formatPercent,
   formatDate,
 } from "../utils/format";
+import {
+  buildHistoryWindow,
+  filterHistoryToWindow,
+  historyWindowDays,
+} from "../components/charts/visualizationData";
 
 
 interface OverviewProps {
+  scenario: BusinessScenario;
+  simulation: ReturnType<typeof useSimulation>;
+  onScenarioChange: (scenario: BusinessScenario) => void;
+  onReset: () => void;
   data: DemoData;
   product: RetailProduct;
+  historyRangeDays: number | null;
+  salesPeriod: "daily" | "weekly";
+  onSalesPeriodChange: (period: "daily" | "weekly") => void;
 }
 
 
 export default function Overview({
   data,
   product,
+  historyRangeDays,
+  salesPeriod,
+  onSalesPeriodChange, scenario, simulation, onScenarioChange, onReset,
 }: OverviewProps) {
 
   const forecast = product.forecast;
@@ -41,17 +61,30 @@ export default function Overview({
   const weeklyMetrics =
     data.model_evaluation.held_out_test
       .non_overlapping_weekly;
+  const selectedModelName = data.model_evaluation.selected_model
+    .replace(/[_-]+/g, " ")
+    .replace(/\b[a-z]/g, letter => letter.toUpperCase());
 
-  const recentRevenue = product.history.reduce(
-    (total, day) => total + day.gross_sales_value,
-    0
+  const allHistoricalObservations = useMemo(
+    () => data.products.flatMap(item => item.history),
+    [data.products]
   );
-
-  const intervalScale = Math.max(
-    interval.upper,
-    forecast.baseline_weekly_sales,
-    1
-  ) * 1.08;
+  const historyWindow = useMemo(
+    () => buildHistoryWindow(allHistoricalObservations, historyRangeDays),
+    [allHistoricalObservations, historyRangeDays]
+  );
+  const history = useMemo(
+    () => filterHistoryToWindow(product.history, historyWindow),
+    [product.history, historyWindow]
+  );
+  const observedDays = historyWindowDays(historyWindow);
+  const recentRevenue = useMemo(
+    () => history.reduce(
+      (total, day) => total + day.gross_sales_value,
+      0
+    ),
+    [history]
+  );
 
   return (
     <div className="page-content">
@@ -59,42 +92,16 @@ export default function Overview({
       <header className="page-heading">
 
         <div>
-          <div className="eyebrow">
-            RETAIL DECISION INTELLIGENCE
-          </div>
-
           <h1>Business overview</h1>
-
-          <p>
-            Historical sales, forecast uncertainty
-            and decision intelligence.
-          </p>
+          <p>{product.product_name} · As of {formatDate(forecast.as_of_date)}</p>
         </div>
-
-        <span className="status-label">
-          Historical demo
-        </span>
-
+        <span className="status-label">{data.demo_mode} dataset</span>
       </header>
-
-      <section className="product-heading">
-        <div>
-          <span className="muted">
-            Selected product · {product.product_id}
-          </span>
-
-          <h2>{product.product_name}</h2>
-        </div>
-
-        <span className="muted">
-          As of {formatDate(forecast.as_of_date)}
-        </span>
-      </section>
 
       <section className="metrics-grid">
 
         <MetricCard
-          title="Seven-day sales forecast"
+          title={`${data.forecast_horizon_days}-day sales forecast`}
           value={formatNumber(
             forecast.baseline_weekly_sales, 2
           )}
@@ -113,8 +120,10 @@ export default function Overview({
 
         <MetricCard
           title="Historical sales value"
-          value={formatCurrency(recentRevenue)}
-          description="Gross merchandise sales · 90 days"
+          value={history.length === 0 ? "—" : formatCurrency(recentRevenue)}
+          description={history.length === 0
+            ? "No historical observations in this range"
+            : `Gross sales · ${observedDays} calendar days · ${history.length} observations`}
           icon={Package}
         />
 
@@ -128,7 +137,35 @@ export default function Overview({
 
       </section>
 
-      <SalesHistoryChart history={product.history} />
+      <div className="analysis-grid">
+        <SalesHistoryChart
+          history={history}
+          productName={product.product_name}
+          period={salesPeriod}
+          onPeriodChange={onSalesPeriodChange}
+        />
+        {simulation.error ? <div role="alert" className="error-message">{simulation.error}</div>
+          : simulation.result ? <Progress summary={simulation.result.summary}/>
+          : <p role="status">Updating scenario performance…</p>}
+      </div>
+
+      <section className="panel scenario-strip">
+        <div>
+          <h2>Business scenario</h2>
+          <p aria-live="polite" className="small-text">
+            Expected profit {simulation.result
+              ? formatCurrency(simulation.result.summary.expected_profit)
+              : "—"}
+          </p>
+          <p className="muted small-text">{data.forecast_horizon_days}-day forecast · Shared with Digital Twin</p>
+        </div>
+        <NumberField label="Selling price (£)" value={scenario.selling_price}
+          min={0.01} step={0.01}
+          onChange={selling_price => onScenarioChange({...scenario, selling_price})} />
+        <NumberField label="Reorder quantity" value={scenario.reorder_quantity}
+          min={0} onChange={reorder_quantity => onScenarioChange({...scenario, reorder_quantity})} />
+        <button className="secondary-button" onClick={onReset}>Reset scenario</button>
+      </section>
 
       <section className="two-column-grid">
 
@@ -136,7 +173,7 @@ export default function Overview({
 
           <div className="panel-heading">
             <div>
-              <h2>Forecast uncertainty</h2>
+              <h2>{data.forecast_horizon_days}-day aggregate forecast · units</h2>
               <p>
                 {formatDate(forecast.forecast_start)}
                 {" – "}
@@ -172,29 +209,8 @@ export default function Overview({
 
           </div>
 
-          <div className="interval-track">
-
-            <div
-              className="interval-range"
-              style={{
-                left: `${interval.lower / intervalScale * 100}%`,
-                width: `${(interval.upper - interval.lower)
-                  / intervalScale * 100}%`,
-              }}
-            />
-
-            <div
-              className="interval-marker"
-              style={{
-                left: `${forecast.baseline_weekly_sales
-                  / intervalScale * 100}%`,
-              }}
-            />
-
-          </div>
-
           <p className="muted small-text">
-            Nominal 90% empirical prediction interval
+            Nominal {formatPercent(interval.nominal_coverage_pct)} empirical prediction interval
             based on {product.uncertainty.calibration_records}
             {" "}historical forecast residuals.
           </p>
@@ -211,7 +227,7 @@ export default function Overview({
           </div>
 
           <div className="model-name">
-            28-day Moving Average
+            {selectedModelName}
           </div>
 
           <dl className="statistics">
@@ -263,8 +279,7 @@ export default function Overview({
 
           <p>
             Inventory, procurement costs and price elasticity
-            will be configurable assumptions in the
-            business simulator.
+            are configurable in Digital Twin.
           </p>
 
         </div>
