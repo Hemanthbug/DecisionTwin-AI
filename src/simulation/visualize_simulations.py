@@ -60,7 +60,7 @@ def main():
         "DecisionTwin AI - Simulated Profit Distributions"
     )
 
-    ax.set_xlabel("Weekly operating profit (GBP)")
+    ax.set_xlabel("Weekly operating profit (USD)")
 
     ax.set_ylabel("Probability density")
 
@@ -101,7 +101,7 @@ def main():
         "Expected Weekly Operating Profit"
     )
 
-    ax.set_xlabel("Expected profit (GBP)")
+    ax.set_xlabel("Expected profit (USD)")
 
     fig.tight_layout()
 
@@ -153,7 +153,7 @@ def main():
 
     ax.set_xlabel("Probability of loss (%)")
 
-    ax.set_ylabel("Expected operating profit (GBP)")
+    ax.set_ylabel("Expected operating profit (USD)")
 
     ax.margins(0.15)
 
