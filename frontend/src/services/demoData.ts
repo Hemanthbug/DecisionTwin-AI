@@ -24,6 +24,13 @@ export async function loadDemoData(
 
   const data = await response.json() as DemoData;
 
+  validateDemoData(data);
+
+  return data;
+}
+
+export function validateDemoData(data: DemoData): void {
+
   if (data.schema_version !== "1.0.0") {
     throw new Error("Unsupported data schema.");
   }
@@ -145,5 +152,4 @@ export async function loadDemoData(
     }
   }
 
-  return data;
 }
