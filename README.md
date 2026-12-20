@@ -7,8 +7,8 @@ sales are uncertain. It combines historical sales forecasts, an interactive
 business simulator, Monte Carlo risk analysis and constrained optimization.
 
 **Would you place the order?** For the default product, the point forecast
-implies a **£28.11 operating profit**. Across 10,000 simulated outcomes the
-same plan has an **expected loss of £29.87** and a **50.86% chance of loss**.
+implies a **$28.11 operating profit**. Across 10,000 simulated outcomes the
+same plan has an **expected loss of $29.87** and a **50.86% chance of loss**.
 The optimizer tests 308 alternatives and explains why none meets every
 constraint. These are historical demonstration results with illustrative costs.
 
@@ -17,7 +17,7 @@ constraint. These are historical demonstration results with illustrative costs.
 ## Try the demo
 
 1. Open the [dashboard](https://decisiontwin-ai.amplify.app/) with product **84077**. Switch between daily and weekly sales, then inspect the separate seven-day forecast.
-2. In **Digital Twin**, change the selling price from £0.29 to £0.32. In **Risk Analysis**, inspect the distribution and the probability of finishing below a profit target.
+2. In **Digital Twin**, change the selling price from $0.29 to $0.32. In **Risk Analysis**, inspect the distribution and the probability of finishing below a profit target.
 3. Reset product assumptions in **Digital Twin**. In **Optimizer**, compare reorder quantities at different prices. Selecting a point previews its assumptions. Only **Apply scenario** changes the active inputs.
 4. Run optimization with the defaults. In **Decision Insights**, inspect the binding constraints and run the fixed-cost counterfactual.
 
@@ -168,7 +168,7 @@ UCI Machine Learning Repository.
 - Modeling features: 30
 - Historical calibration residuals: 1,694
 - Exported product-day observations: 1,800
-- Currency: GBP
+- Currency: USD
 
 The original dataset covers retail transactions from
 December 2009 through December 2011.
@@ -357,11 +357,11 @@ WORLD WAR 2 GLIDERS ASSTD DESIGNS
 | Parameter | Value |
 |---|---:|
 | Seven-day forecast | 1,067.75 units |
-| Reference selling price | GBP 0.29 |
+| Reference selling price | USD 0.29 |
 | Opening inventory | 748 units |
 | Reorder quantity | 321 units |
-| Deterministic operating profit | GBP 28.11 |
-| Expected operating profit | GBP -29.87 |
+| Deterministic operating profit | USD 28.11 |
+| Expected operating profit | USD -29.87 |
 | Probability of loss | 50.86% |
 | Stockout probability | 39.22% |
 | Expected fill rate | 65.88% |
@@ -378,23 +378,23 @@ negative.
 | Bootstrap draws per candidate | 10,000 |
 | Equivalent simulated outcomes | 3,080,000 |
 | Feasible strategies | 0 |
-| Best risk-adjusted diagnostic price | GBP 0.34 |
+| Best risk-adjusted diagnostic price | USD 0.34 |
 | Diagnostic reorder quantity | 300 units |
-| Diagnostic expected operating profit | GBP -5.13 |
+| Diagnostic expected operating profit | USD -5.13 |
 
 The diagnostic strategy improves expected operating
-profit by approximately GBP 24.75 relative to the
+profit by approximately USD 24.75 relative to the
 baseline, but remains infeasible.
 
 ### Counterfactual Analysis
 
 | Weekly Fixed Expenses | Maximum Expected Profit | Maximum Fill Rate | Feasible Strategies |
 |---:|---:|---:|---:|
-| GBP 100 | GBP -3.66 | 78.79% | 0 |
-| GBP 75 | GBP 21.34 | 78.79% | 0 |
-| GBP 50 | GBP 46.34 | 78.79% | 0 |
-| GBP 25 | GBP 71.34 | 78.79% | 0 |
-| GBP 0 | GBP 96.34 | 78.79% | 0 |
+| USD 100 | USD -3.66 | 78.79% | 0 |
+| USD 75 | USD 21.34 | 78.79% | 0 |
+| USD 50 | USD 46.34 | 78.79% | 0 |
+| USD 25 | USD 71.34 | 78.79% | 0 |
+| USD 0 | USD 96.34 | 78.79% | 0 |
 
 Reducing fixed expenses alone does not restore
 feasibility under the default decision grid and

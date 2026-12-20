@@ -55,7 +55,7 @@
                 "actual": 51.0,
                 "limit": 100.0,
                 "direction": "maximum",
-                "unit": "GBP",
+                "unit": "USD",
                 "satisfied": true,
                 "violation_gap": 0.0
             },
@@ -73,7 +73,7 @@
                 "actual": 0.34,
                 "limit": 0.24,
                 "direction": "minimum",
-                "unit": "GBP",
+                "unit": "USD",
                 "satisfied": true,
                 "violation_gap": 0.0
             },
@@ -82,7 +82,7 @@
                 "actual": 0.34,
                 "limit": 0.34,
                 "direction": "maximum",
-                "unit": "GBP",
+                "unit": "USD",
                 "satisfied": true,
                 "violation_gap": 0.0
             },
@@ -109,7 +109,7 @@
                 "actual": -5.1254,
                 "limit": 0.0,
                 "direction": "minimum",
-                "unit": "GBP",
+                "unit": "USD",
                 "satisfied": false,
                 "violation_gap": 5.1254
             }
@@ -122,14 +122,14 @@
             "procurement_cost_change": -3.5700000000000074
         },
         "messages": [
-            "The evaluated candidate uses a selling price of GBP 0.34 and a reorder quantity of 300 units.",
-            "Expected weekly operating profit is GBP -5.13.",
-            "The expected profit change relative to baseline is GBP 24.75.",
+            "The evaluated candidate uses a selling price of USD 0.34 and a reorder quantity of 300 units.",
+            "Expected weekly operating profit is USD -5.13.",
+            "The expected profit change relative to baseline is USD 24.75.",
             "The modeled probability of loss is 47.55%.",
-            "The average profit in the worst 5% of simulated outcomes is GBP -152.40.",
+            "The average profit in the worst 5% of simulated outcomes is USD -152.40.",
             "Constraint loss_probability is violated by 7.55 percentage_points.",
             "Constraint fill_rate is violated by 8.86 percentage_points.",
-            "Constraint expected_profit is violated by 5.13 GBP.",
+            "Constraint expected_profit is violated by 5.13 USD.",
             "This candidate is diagnostic only. It must not be presented as a feasible business recommendation."
         ]
     },

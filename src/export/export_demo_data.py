@@ -571,7 +571,7 @@ def main():
 
         "application": "DecisionTwin AI",
 
-        "currency": "GBP",
+        "currency": "USD",
 
         "demo_mode": "historical",
 
