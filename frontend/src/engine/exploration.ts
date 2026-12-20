@@ -3,16 +3,16 @@ import { calculateOutcome } from "./business";
 import { evaluateCandidate, validateConstraints } from "./optimizer";
 
 export const variables = {
-  selling_price: "Selling price (£)", unit_cost: "Unit cost (£)",
+  selling_price: "Selling price ($)", unit_cost: "Unit cost ($)",
   opening_inventory: "Opening inventory", reorder_quantity: "Reorder quantity",
-  fixed_cost: "Fixed expenses (£)", holding_cost_per_unit: "Holding cost (£/unit)",
+  fixed_cost: "Fixed expenses ($)", holding_cost_per_unit: "Holding cost ($/unit)",
   price_elasticity: "Price elasticity",
 };
 export const metrics = {
-  expected_profit: "Expected profit (£)", operating_profit: "Point profit (£)",
-  revenue: "Point revenue (£)", expected_revenue: "Expected revenue (£)",
+  expected_profit: "Expected profit ($)", operating_profit: "Point profit ($)",
+  revenue: "Point revenue ($)", expected_revenue: "Expected revenue ($)",
   expected_fill_rate_pct: "Fill rate (%)", probability_of_loss_pct: "Loss probability (%)",
-  stockout_probability_pct: "Stockout probability (%)", expected_cash_flow: "Expected cash flow (£)",
+  stockout_probability_pct: "Stockout probability (%)", expected_cash_flow: "Expected cash flow ($)",
 };
 export type Variable = keyof typeof variables;
 export type Metric = keyof typeof metrics;

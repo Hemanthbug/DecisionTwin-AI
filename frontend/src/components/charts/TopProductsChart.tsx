@@ -75,7 +75,7 @@ export default function TopProductsChart({
             fontSize={chartTypography.axis}
             tickLine={false}
             axisLine={false}
-            label={{ value: "Gross sales value (GBP)", position: "insideBottom", offset: -2, fill: chartColors.muted, fontSize: chartTypography.axis }}
+            label={{ value: "Gross sales value (USD)", position: "insideBottom", offset: -2, fill: chartColors.muted, fontSize: chartTypography.axis }}
           />
           <YAxis
             type="category"

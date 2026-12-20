@@ -30,7 +30,7 @@ export default function FixedCostSensitivityChart({
     <ChartPanel
       title="Fixed-cost sensitivity"
       description="Maximum evaluated expected profit and feasible strategy count by tested fixed cost"
-      ariaLabel={`Fixed-cost sensitivity chart across ${results.length} tested cost levels. Profit is shown in GBP; feasible candidate count uses a separate axis.`}
+      ariaLabel={`Fixed-cost sensitivity chart across ${results.length} tested cost levels. Profit is shown in USD; feasible candidate count uses a separate axis.`}
       className="chart-panel-embedded"
       emptyMessage={results.length === 0 ? "Run counterfactual analysis to calculate fixed-cost sensitivity." : undefined}
     >
@@ -44,7 +44,7 @@ export default function FixedCostSensitivityChart({
             fontSize={chartTypography.small}
             tickLine={false}
             axisLine={false}
-            label={{ value: "Fixed weekly cost (GBP)", position: "insideBottom", offset: -8, fill: chartColors.muted, fontSize: chartTypography.axis }}
+            label={{ value: "Fixed weekly cost (USD)", position: "insideBottom", offset: -8, fill: chartColors.muted, fontSize: chartTypography.axis }}
           />
           <YAxis
             yAxisId="profit"
@@ -54,7 +54,7 @@ export default function FixedCostSensitivityChart({
             tickLine={false}
             axisLine={false}
             width={74}
-            label={{ value: "Expected profit (GBP)", angle: -90, position: "insideLeft", fill: chartColors.blue, fontSize: chartTypography.axis }}
+            label={{ value: "Expected profit (USD)", angle: -90, position: "insideLeft", fill: chartColors.blue, fontSize: chartTypography.axis }}
           />
           <YAxis
             yAxisId="count"
@@ -109,7 +109,7 @@ export default function FixedCostSensitivityChart({
         </ComposedChart>
       </ResponsiveContainer>
       <div className="chart-legend">
-        <span><i className="legend-swatch blue" /> Maximum expected profit (GBP)</span>
+        <span><i className="legend-swatch blue" /> Maximum expected profit (USD)</span>
         <span><i className="legend-line violet" /> Feasible strategies (count)</span>
         <span><i className="legend-line amber" /> Minimum expected profit limit</span>
       </div>

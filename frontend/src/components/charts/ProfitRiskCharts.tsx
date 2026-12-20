@@ -22,7 +22,7 @@ export function ProfitHistogramChart({rows,defaultTarget}:{rows:WeightedOutcome[
   const path="M68 240 "+cdf.map(p=>"H"+x(p.profit)+" V"+y(p.percentage)).join(" ")+" H678";
   const atTarget=cdf.filter(p=>p.profit<=Number(target)).at(-1)?.percentage ?? 0;
   return <ChartPanel title="Weighted profit distribution"
-    description={formatNumber(total)+" weighted draws · Operating profit (£) · Frequency on left, cumulative probability on right"}
+    description={formatNumber(total)+" weighted draws · Operating profit ($) · Frequency on left, cumulative probability on right"}
     ariaLabel={"Histogram of weighted Monte Carlo operating profit outcomes across "+bins.length+" bins"}
     exportData={{bins,cdf,target:valid?Number(target):null}}
     reset={()=>{setCount(12);setTarget(initialTarget);setShow(true);}}
@@ -31,7 +31,7 @@ export function ProfitHistogramChart({rows,defaultTarget}:{rows:WeightedOutcome[
       <label>Histogram bins<select value={count} onChange={e=>setCount(Number(e.target.value))}>
         {[6,12,18,24,36].map(n=><option key={n}>{n}</option>)}
       </select></label>
-      <label>Profit target (£)<input type="number" step="any" value={target} onChange={e=>setTarget(e.target.value)}/></label>
+      <label>Profit target ($)<input type="number" step="any" value={target} onChange={e=>setTarget(e.target.value)}/></label>
       <label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/> Cumulative probability</label>
       {!valid && <span role="alert">Enter a numeric target.</span>}
     </div>}>

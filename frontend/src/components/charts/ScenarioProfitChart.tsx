@@ -25,7 +25,7 @@ export default function ScenarioProfitChart({
   return (
     <ChartPanel
       title="Scenario profit comparison"
-      description="Point-forecast operating profit vs weighted expected profit · GBP"
+      description="Point-forecast operating profit vs weighted expected profit · USD"
       ariaLabel="Grouped comparison of calculated weekly operating profit for product baseline assumptions and current assumptions"
       emptyMessage={data.length === 0 ? "No scenario results to compare." : undefined}
     >
@@ -40,7 +40,7 @@ export default function ScenarioProfitChart({
             tickLine={false}
             axisLine={false}
             width={72}
-            label={{ value: "Operating profit (GBP)", angle: -90, position: "insideLeft", fill: chartColors.muted, fontSize: chartTypography.axis }}
+            label={{ value: "Operating profit (USD)", angle: -90, position: "insideLeft", fill: chartColors.muted, fontSize: chartTypography.axis }}
           />
           <Tooltip
             formatter={(value, name) => [

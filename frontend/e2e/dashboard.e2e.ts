@@ -72,7 +72,7 @@ test("loads all dashboard pages and historical data",
     ).toBeVisible();
 
     await expect(
-      page.getByText("£0.29", {
+      page.getByText("$0.29", {
         exact: true,
       })
     ).toBeVisible();
@@ -118,13 +118,13 @@ test("updates deterministic and probabilistic outcomes",
     await navigate(page, "Digital Twin");
 
     await expect(
-      page.getByText("£28.11", {
+      page.getByText("$28.11", {
         exact: true,
       })
     ).toBeVisible();
 
     await expect(
-      page.getByText("-£29.87", {
+      page.getByText("-$29.87", {
         exact: true,
       })
     ).toBeVisible();
@@ -135,18 +135,18 @@ test("updates deterministic and probabilistic outcomes",
       })
     ).toBeVisible();
 
-    await page.getByLabel("Selling price (£)", {
+    await page.getByLabel("Selling price ($)", {
       exact: true,
     }).fill("0.32");
 
     await expect(
-      page.getByText("£40.15", {
+      page.getByText("$40.15", {
         exact: true,
       })
     ).toBeVisible();
 
     await expect(
-      page.getByText("-£14.19", {
+      page.getByText("-$14.19", {
         exact: true,
       })
     ).toBeVisible();
@@ -177,7 +177,7 @@ test("updates deterministic and probabilistic outcomes",
     ).toBeVisible();
 
     await expect(
-      page.getByText("-£14.19", {
+      page.getByText("-$14.19", {
         exact: true,
       })
     ).toBeVisible();
@@ -194,7 +194,7 @@ test("updates deterministic and probabilistic outcomes",
     }).click();
 
     await expect(
-      page.getByLabel("Selling price (£)", {
+      page.getByLabel("Selling price ($)", {
         exact: true,
       })
     ).toHaveValue("0.29");
@@ -232,7 +232,7 @@ test("reproduces optimization and counterfactual benchmarks",
         .filter({
           hasText: "Candidate selling price",
         })
-    ).toContainText("£0.34");
+    ).toContainText("$0.34");
 
     await expect(
       page.locator(".compact-stat")
@@ -246,7 +246,7 @@ test("reproduces optimization and counterfactual benchmarks",
         .filter({
           hasText: "Risk-adjusted objective",
         })
-    ).toContainText("-£49.31");
+    ).toContainText("-$49.31");
 
     await page.screenshot({
       path: testInfo.outputPath("optimizer.png"),
@@ -281,7 +281,7 @@ test("reproduces optimization and counterfactual benchmarks",
 
     await expect(
       page.getByRole("cell", {
-        name: "£96.34",
+        name: "$96.34",
         exact: true,
       })
     ).toBeVisible();
@@ -322,7 +322,7 @@ test("invalidates previous results when assumptions change",
 
     await navigate(page, "Digital Twin");
 
-    await page.getByLabel("Selling price (£)", {
+    await page.getByLabel("Selling price ($)", {
       exact: true,
     }).fill("0.32");
 
@@ -337,7 +337,7 @@ test("invalidates previous results when assumptions change",
 
     await navigate(page, "Digital Twin");
 
-    await page.getByLabel("Selling price (£)", {
+    await page.getByLabel("Selling price ($)", {
       exact: true,
     }).fill("0");
 
@@ -364,7 +364,7 @@ test("handles product switching and resets assumptions",
 
     await navigate(page, "Digital Twin");
 
-    await page.getByLabel("Selling price (£)", {
+    await page.getByLabel("Selling price ($)", {
       exact: true,
     }).fill("0.32");
 
@@ -390,7 +390,7 @@ test("handles product switching and resets assumptions",
     await navigate(page, "Digital Twin");
 
     await expect(
-      page.getByLabel("Selling price (£)", {
+      page.getByLabel("Selling price ($)", {
         exact: true,
       })
     ).toHaveValue("0.29");
@@ -406,7 +406,7 @@ test("finds feasible strategies under modified assumptions",
     await navigate(page, "Digital Twin");
 
     await page.getByLabel(
-      "Fixed weekly expenses (£)",
+      "Fixed weekly expenses ($)",
       { exact: true }
     ).fill("0");
 
@@ -484,7 +484,7 @@ test("renders the workspace at mobile screen widths",
     await navigate(page, "Digital Twin");
 
     await expect(
-      page.getByLabel("Selling price (£)", {
+      page.getByLabel("Selling price ($)", {
         exact: true,
       })
     ).toBeVisible();
@@ -560,10 +560,10 @@ test("links filters, moving averages, scenario updates and stock shares",async({
   await page.locator("#product-select").selectOption("22197");
   await expect(history).toHaveValue("30");
   await expect(page.getByRole("img",{name:/Weekly recorded units/})).toBeVisible();
-  const price=page.getByLabel("Selling price (£)",{exact:true});
+  const price=page.getByLabel("Selling price ($)",{exact:true});
   await price.fill("0.31");
   await price.fill("0.34");
-  await expect(page.locator(".scenario-strip")).toContainText(/Expected profit .*£/);
+  await expect(page.locator(".scenario-strip")).toContainText(/Expected profit .*\$/);
   await navigate(page,"Digital Twin");
   await expect(price).toHaveValue("0.34");
   await page.getByLabel("Donut metric").selectOption("1");
@@ -597,8 +597,8 @@ test("controls histogram, target, export and fullscreen",async({page})=>{
   await navigate(page,"Risk Analysis");
   await page.getByLabel("Histogram bins").selectOption("6");
   await expect(page.getByRole("img",{name:/across 6 bins/})).toBeVisible();
-  await page.getByLabel("Profit target (£)").fill("47");
-  await expect(page.getByText(/Probability of profit ≤ £47/)).toBeVisible();
+  await page.getByLabel("Profit target ($)").fill("47");
+  await expect(page.getByText(/Probability of profit ≤ \$47/)).toBeVisible();
   await page.getByLabel("Cumulative probability").uncheck();
   await expect(page.getByText("Empirical CDF")).toHaveCount(0);
   await page.getByRole("button",{name:"Fullscreen"}).click();
@@ -633,7 +633,7 @@ test("previews, applies and invalidates sensitivity results",async({page},info)=
   await cell.click();
   await expect(page.locator(".preview")).toContainText("Expected revenue");
   await navigate(page,"Digital Twin");
-  const price=page.getByLabel("Selling price (£)",{exact:true});
+  const price=page.getByLabel("Selling price ($)",{exact:true});
   await expect(price).toHaveValue("0.29");
   await navigate(page,"Optimizer");
   await page.getByRole("button",{name:"Run optimization",exact:true}).click();
