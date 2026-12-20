@@ -15,7 +15,13 @@ import {
   Target,
   Lightbulb,
   Database,
+  LogOut,
+  UploadCloud,
+  House,
 } from "lucide-react";
+
+import type { SessionUser } from "./site/auth";
+import { initials } from "./site/auth";
 
 import type {
   DemoData,
@@ -28,7 +34,16 @@ import type {
   DetailPage,
 } from "./pages/DashboardPages";
 
-import { loadDemoData } from "./services/demoData";
+import { loadDemoData, validateDemoData } from "./services/demoData";
+import {
+  DATASETS_EVENT,
+  SAMPLE_DATASET_ID,
+  getActiveDatasetId,
+  getDataset,
+  listDatasets,
+  setActiveDatasetId,
+  type DatasetSummary,
+} from "./upload/storage";
 
 import { validateConstraints } from "./engine/optimizer";
 import { calculateOutcome } from "./engine/business";
@@ -66,7 +81,17 @@ function Workspace({
   data,
   product,
   onProductChange, historyRangeDays, setHistoryRangeDays, salesPeriod, setSalesPeriod,
+  user,
+  onSignOut,
+  datasetId,
+  datasets,
+  onDatasetChange,
 }: {
+  user: SessionUser;
+  onSignOut: () => void;
+  datasetId: string;
+  datasets: DatasetSummary[];
+  onDatasetChange: (id: string) => void;
   data: DemoData;
   product: RetailProduct;
   historyRangeDays: number | null;
@@ -246,6 +271,63 @@ function Workspace({
 
         </nav>
 
+        <div className="sidebar-data">
+
+          <div className="navigation-label">
+            DATA
+          </div>
+
+          <select
+            aria-label="Dataset"
+            value={datasetId}
+            onChange={event => onDatasetChange(event.target.value)}
+          >
+            <option value={SAMPLE_DATASET_ID}>
+              Sample · UCI Online Retail II
+            </option>
+            {datasets.map(item => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+
+          <a className="secondary-button" href="#/upload">
+            <UploadCloud size={15} />
+            <span>Upload data</span>
+          </a>
+
+        </div>
+
+        <div className="sidebar-account">
+
+          <div className="sidebar-user">
+            <span className="sidebar-avatar" aria-hidden="true">
+              {initials(user.name)}
+            </span>
+            <div>
+              <strong>{user.name}</strong>
+              <span>{user.guest ? "Guest session" : user.email}</span>
+            </div>
+          </div>
+
+          <div className="sidebar-account-actions">
+            <a className="sidebar-action" href="#/">
+              <House size={15} />
+              <span>Home</span>
+            </a>
+            <button
+              type="button"
+              className="sidebar-action"
+              onClick={onSignOut}
+            >
+              <LogOut size={15} />
+              <span>Sign out</span>
+            </button>
+          </div>
+
+        </div>
+
         <div className="sidebar-footer">
 
           <Database size={18} />
@@ -391,7 +473,13 @@ function Workspace({
 }
 
 
-export default function App() {
+export default function App({
+  user,
+  onSignOut,
+}: {
+  user: SessionUser;
+  onSignOut: () => void;
+}) {
 
   const [data, setData] =
     useState<DemoData | null>(null);
@@ -407,11 +495,53 @@ export default function App() {
   const [error, setError] =
     useState<string | null>(null);
 
+  const [datasetId, setDatasetId] = useState(
+    () => getActiveDatasetId(user.email)
+  );
+
+  const [datasets, setDatasets] =
+    useState<DatasetSummary[]>([]);
+
+  // Keep the active dataset and saved list in sync with Data Studio.
+  useEffect(() => {
+
+    const refresh = () => {
+      setDatasetId(getActiveDatasetId(user.email));
+      listDatasets(user.email)
+        .then(setDatasets)
+        .catch(() => setDatasets([]));
+    };
+
+    refresh();
+    // Same tab (Data Studio) and other open tabs both trigger a refresh.
+    window.addEventListener(DATASETS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(DATASETS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+
+  }, [user.email]);
+
   useEffect(() => {
 
     const controller = new AbortController();
 
-    loadDemoData(controller.signal)
+    setData(null);
+    setError(null);
+
+    const load: Promise<DemoData> =
+      datasetId === SAMPLE_DATASET_ID
+        ? loadDemoData(controller.signal)
+        : getDataset(datasetId).then(stored => {
+            if (!stored) {
+              throw new Error("missing-dataset");
+            }
+            validateDemoData(stored.data);
+            return stored.data;
+          });
+
+    load
 
       .then(result => {
 
@@ -426,6 +556,12 @@ export default function App() {
 
         if (controller.signal.aborted) return;
 
+        // A deleted or unreadable upload falls back to the sample.
+        if (datasetId !== SAMPLE_DATASET_ID) {
+          setActiveDatasetId(user.email, SAMPLE_DATASET_ID);
+          return;
+        }
+
         setError(
           err instanceof Error
             ? err.message
@@ -435,7 +571,7 @@ export default function App() {
 
     return () => controller.abort();
 
-  }, []);
+  }, [datasetId, user.email]);
 
   if (error) {
 
@@ -475,7 +611,7 @@ export default function App() {
 
         <h1>DecisionTwin AI</h1>
 
-        <p>Loading historical retail data...</p>
+        <p>Loading sales data...</p>
 
       </div>
     );
@@ -484,11 +620,16 @@ export default function App() {
   return (
 
     <Workspace
-      key={product.product_id}
+      key={`${datasetId}:${product.product_id}`}
       data={data}
       product={product}
       {...{historyRangeDays, setHistoryRangeDays, salesPeriod, setSalesPeriod}}
       onProductChange={setProductId}
+      user={user}
+      onSignOut={onSignOut}
+      datasetId={datasetId}
+      datasets={datasets}
+      onDatasetChange={id => setActiveDatasetId(user.email, id)}
     />
 
   );
