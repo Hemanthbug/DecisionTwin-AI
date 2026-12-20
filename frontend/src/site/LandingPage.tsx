@@ -185,7 +185,7 @@ export default function LandingPage({ section }: { section: string | null }) {
               <span className="float-icon is-green"><TrendingUp size={16} /></span>
               <div>
                 <small>Point forecast profit</small>
-                <strong>+£28.11</strong>
+                <strong>+$28.11</strong>
               </div>
             </div>
 
@@ -193,7 +193,7 @@ export default function LandingPage({ section }: { section: string | null }) {
               <span className="float-icon is-red"><TrendingDown size={16} /></span>
               <div>
                 <small>Expected after 10k simulations</small>
-                <strong className="is-negative">−£29.87</strong>
+                <strong className="is-negative">−$29.87</strong>
               </div>
             </div>
           </div>
@@ -217,11 +217,11 @@ export default function LandingPage({ section }: { section: string | null }) {
             </p>
             <div className="insight-metrics">
               <div>
-                <strong>+£28.11</strong>
+                <strong>+$28.11</strong>
                 <span>What the forecast says</span>
               </div>
               <div>
-                <strong className="is-negative">−£29.87</strong>
+                <strong className="is-negative">−$29.87</strong>
                 <span>Expected across 10k outcomes</span>
               </div>
               <div>

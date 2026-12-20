@@ -3,9 +3,9 @@ export function formatCurrency(
   digits = 2
 ): string {
 
-  return new Intl.NumberFormat("en-GB", {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "GBP",
+    currency: "USD",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);

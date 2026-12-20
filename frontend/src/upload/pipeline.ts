@@ -827,7 +827,7 @@ export function runPipeline(
   const data: DemoData = {
     schema_version: "1.0.0",
     application: "DecisionTwin AI",
-    currency: "GBP",
+    currency: "USD",
     demo_mode: "uploaded",
     as_of_date: asOf,
     default_product_id: products[0].product_id,

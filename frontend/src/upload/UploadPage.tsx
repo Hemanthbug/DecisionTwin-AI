@@ -448,7 +448,7 @@ export default function UploadPage({ user }: { user: SessionUser }) {
                 />
               </Field>
 
-              <Field label="Fixed weekly cost per product (£)">
+              <Field label="Fixed weekly cost per product ($)">
                 <input
                   type="number"
                   min={0}
@@ -458,7 +458,7 @@ export default function UploadPage({ user }: { user: SessionUser }) {
                 />
               </Field>
 
-              <Field label="Holding cost per unit (£)">
+              <Field label="Holding cost per unit ($)">
                 <input
                   type="number"
                   min={0}

@@ -67,7 +67,7 @@ export default function OptimizerScatterChart({
             tickLine={false}
             axisLine={false}
             width={74}
-            label={{ value: "Expected profit (GBP)", angle: -90, position: "insideLeft", fill: chartColors.muted, fontSize: chartTypography.axis }}
+            label={{ value: "Expected profit (USD)", angle: -90, position: "insideLeft", fill: chartColors.muted, fontSize: chartTypography.axis }}
           />
           <ZAxis range={[48, 48]} />
           <Tooltip

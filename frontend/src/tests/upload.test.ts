@@ -80,7 +80,7 @@ describe("value parsing", () => {
   });
 
   test("parses currency and locale numbers", () => {
-    expect(parseNumber("£1,234.50")).toBe(1234.5);
+    expect(parseNumber("$1,234.50")).toBe(1234.5);
     expect(parseNumber("1.234,50")).toBe(1234.5);
     expect(parseNumber("2,5")).toBe(2.5);
     expect(parseNumber("(12)")).toBe(-12);

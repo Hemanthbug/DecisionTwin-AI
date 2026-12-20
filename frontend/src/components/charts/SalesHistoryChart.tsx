@@ -22,7 +22,7 @@ export default function SalesHistoryChart({history,productName,period,onPeriodCh
   const data=aggregateSales(history,period).map((row,i,all)=>({
     ...row,average:i+1<length?null:all.slice(i+1-length,i+1).reduce((sum,r)=>sum+r[key],0)/length,
   }));
-  const unit=revenue?"Gross sales (£)":"Units sold";
+  const unit=revenue?"Gross sales ($)":"Units sold";
   return <ChartPanel title="Historical sales activity"
     description={unit+" · "+length+"-period trailing average · "+productName}
     ariaLabel={label+" recorded "+unit.toLowerCase()+" chart across "+data.length+" periods"}
@@ -34,7 +34,7 @@ export default function SalesHistoryChart({history,productName,period,onPeriodCh
         <button key={p} aria-pressed={period===p} className={period===p?"active":""}
           onClick={()=>onPeriodChange(p)}>{p==="daily"?"Daily":"Weekly"}</button>)}</div>
       <select aria-label="Sales metric" value={key} onChange={e=>setRevenue(e.target.value==="revenue")}>
-        <option value="unitsSold">Units sold</option><option value="revenue">Gross sales (£)</option>
+        <option value="unitsSold">Units sold</option><option value="revenue">Gross sales ($)</option>
       </select>
       <label><input type="checkbox" checked={average} onChange={e=>setAverage(e.target.checked)}/> Moving average</label>
     </div>}>
