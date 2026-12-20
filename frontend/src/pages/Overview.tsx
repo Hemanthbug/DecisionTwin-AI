@@ -289,14 +289,18 @@ export default function Overview({
       <footer className="data-attribution">
         Data: {data.data_source.name} — {data.data_source.author}.
         {" "}
-        <a
-          href={data.data_source.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Dataset source
-        </a>
-        {" · "}
+        {data.data_source.url && (
+          <>
+            <a
+              href={data.data_source.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Dataset source
+            </a>
+            {" · "}
+          </>
+        )}
         {data.data_source.license}
         {" · "}
         Transformed and aggregated historical data.

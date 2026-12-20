@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 
 import { createRoot } from "react-dom/client";
 
-import App from "./App";
+import Root from "./Root";
 
 import "./styles/global.css";
 
@@ -15,6 +15,6 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>
 );
