@@ -7,7 +7,14 @@ import {
 
 async function openDashboard(page: Page) {
 
-  await page.goto("/");
+  await page.goto("/#/app");
+
+  // Signed-out visitors are sent to sign in; enter as a guest.
+  await expect(page).toHaveURL(/#\/signin$/);
+  await page.getByRole("button", {
+    name: "Continue as guest",
+    exact: true,
+  }).click();
 
   await expect(
     page.getByRole("heading", {
