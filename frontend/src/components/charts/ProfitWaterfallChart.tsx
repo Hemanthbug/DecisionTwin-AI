@@ -40,7 +40,7 @@ export default function ProfitWaterfallChart({
   return (
     <ChartPanel
       title="Operating profit bridge"
-      description="Revenue less cost of goods sold, holding and fixed costs · GBP"
+      description="Revenue less cost of goods sold, holding and fixed costs · USD"
       ariaLabel={`Profit waterfall: revenue ${formatCurrency(outcome.revenue)}, COGS ${formatCurrency(outcome.cost_of_goods_sold)}, holding ${formatCurrency(outcome.holding_cost)}, fixed costs ${formatCurrency(outcome.fixed_cost)}, operating profit ${formatCurrency(outcome.operating_profit)}`}
     >
       <ResponsiveContainer width="100%" height={chartHeights.waterfall}>
@@ -56,7 +56,7 @@ export default function ProfitWaterfallChart({
             tickLine={false}
             axisLine={false}
             width={72}
-            label={{ value: "Cumulative value (GBP)", angle: -90, position: "insideLeft", fill: chartColors.muted, fontSize: chartTypography.axis }}
+            label={{ value: "Cumulative value (USD)", angle: -90, position: "insideLeft", fill: chartColors.muted, fontSize: chartTypography.axis }}
           />
           <ReferenceLine y={0} stroke={chartColors.muted} strokeDasharray="3 3" />
           <Tooltip

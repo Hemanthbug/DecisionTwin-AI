@@ -262,7 +262,7 @@ def standardize_data(df):
         df["invoice_date"].dt.normalize()
     )
 
-    df["currency"] = "GBP"
+    df["currency"] = "USD"
 
     df["transaction_value"] = (
         df["quantity"] * df["unit_price"]

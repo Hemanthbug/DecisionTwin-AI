@@ -159,7 +159,7 @@ export default function Overview({
           </p>
           <p className="muted small-text">{data.forecast_horizon_days}-day forecast · Shared with Digital Twin</p>
         </div>
-        <NumberField label="Selling price (£)" value={scenario.selling_price}
+        <NumberField label="Selling price ($)" value={scenario.selling_price}
           min={0.01} step={0.01}
           onChange={selling_price => onScenarioChange({...scenario, selling_price})} />
         <NumberField label="Reorder quantity" value={scenario.reorder_quantity}

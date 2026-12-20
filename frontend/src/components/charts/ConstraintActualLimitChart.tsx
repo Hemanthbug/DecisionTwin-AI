@@ -4,7 +4,7 @@ import ChartPanel from "./ChartPanel";
 import { constraintPosition } from "./visualizationData";
 
 function formatValue(value: number, unit: string): string {
-  if (unit === "GBP") return formatCurrency(value);
+  if (unit === "USD") return formatCurrency(value);
   if (unit === "percentage points") return `${formatNumber(value, 2)}%`;
   return `${formatNumber(value, 2)} units`;
 }

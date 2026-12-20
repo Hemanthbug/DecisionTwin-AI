@@ -37,7 +37,7 @@ def explain_constraints(candidate, constraints):
             "actual": candidate["procurement_cost"],
             "limit": constraints.procurement_budget,
             "direction": "maximum",
-            "unit": "GBP",
+            "unit": "USD",
         },
 
         {
@@ -53,7 +53,7 @@ def explain_constraints(candidate, constraints):
             "actual": price,
             "limit": constraints.min_price_pence / 100,
             "direction": "minimum",
-            "unit": "GBP",
+            "unit": "USD",
         },
 
         {
@@ -61,7 +61,7 @@ def explain_constraints(candidate, constraints):
             "actual": price,
             "limit": constraints.max_price_pence / 100,
             "direction": "maximum",
-            "unit": "GBP",
+            "unit": "USD",
         },
 
         {
@@ -85,7 +85,7 @@ def explain_constraints(candidate, constraints):
             "actual": candidate["expected_profit"],
             "limit": constraints.min_expected_profit,
             "direction": "minimum",
-            "unit": "GBP",
+            "unit": "USD",
         },
     ]
 
@@ -270,19 +270,19 @@ def generate_explanation(summary, constraints):
 
         (
             f"The evaluated candidate uses a selling price "
-            f"of GBP {candidate['selling_price']:.2f} "
+            f"of USD {candidate['selling_price']:.2f} "
             f"and a reorder quantity of "
             f"{candidate['reorder_quantity']} units."
         ),
 
         (
             f"Expected weekly operating profit is "
-            f"GBP {candidate['expected_profit']:.2f}."
+            f"USD {candidate['expected_profit']:.2f}."
         ),
 
         (
             f"The expected profit change relative to "
-            f"baseline is GBP "
+            f"baseline is USD "
             f"{improvements['expected_profit_change']:.2f}."
         ),
 
@@ -294,7 +294,7 @@ def generate_explanation(summary, constraints):
         (
             f"The average profit in the worst 5% "
             f"of simulated outcomes is "
-            f"GBP {candidate['profit_cvar_05']:.2f}."
+            f"USD {candidate['profit_cvar_05']:.2f}."
         ),
     ]
 
@@ -700,7 +700,7 @@ def main():
 
         print(
 
-            "Highest tested feasible fixed cost: GBP",
+            "Highest tested feasible fixed cost: USD",
 
             highest_tested_feasible_cost["fixed_cost"],
         )

@@ -30,7 +30,7 @@ export function explainConstraints(
       actual: candidate.procurement_cost,
       limit: limits.procurement_budget,
       direction: "maximum",
-      unit: "GBP",
+      unit: "USD",
     },
     {
       name: "Inventory capacity",
@@ -44,14 +44,14 @@ export function explainConstraints(
       actual: candidate.selling_price,
       limit: limits.min_price_pence / 100,
       direction: "minimum",
-      unit: "GBP",
+      unit: "USD",
     },
     {
       name: "Maximum selling price",
       actual: candidate.selling_price,
       limit: limits.max_price_pence / 100,
       direction: "maximum",
-      unit: "GBP",
+      unit: "USD",
     },
     {
       name: "Probability of loss",
@@ -72,7 +72,7 @@ export function explainConstraints(
       actual: candidate.expected_profit,
       limit: limits.min_expected_profit,
       direction: "minimum",
-      unit: "GBP",
+      unit: "USD",
     },
   ];
 

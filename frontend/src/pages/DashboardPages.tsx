@@ -107,7 +107,7 @@ function formatConstraintValue(
   unit: string
 ): string {
   if (value === null) return "N/A";
-  if (unit === "GBP") return money(value);
+  if (unit === "USD") return money(value);
   if (unit === "percentage points") return percent(value, 2);
   return `${number(value, 2)} units`;
 }
@@ -328,7 +328,7 @@ function DigitalTwinPage(props: Props) {
           <div className="input-grid">
 
             <NumberField
-              label="Selling price (£)"
+              label="Selling price ($)"
               value={scenario.selling_price}
               min={0.01}
               step={0.01}
@@ -336,7 +336,7 @@ function DigitalTwinPage(props: Props) {
             />
 
             <NumberField
-              label="Unit procurement cost (£)"
+              label="Unit procurement cost ($)"
               value={scenario.unit_cost}
               min={0}
               step={0.01}
@@ -358,7 +358,7 @@ function DigitalTwinPage(props: Props) {
             />
 
             <NumberField
-              label="Fixed weekly expenses (£)"
+              label="Fixed weekly expenses ($)"
               value={scenario.fixed_cost}
               min={0}
               step={0.01}
@@ -366,7 +366,7 @@ function DigitalTwinPage(props: Props) {
             />
 
             <NumberField
-              label="Holding cost per unit (£)"
+              label="Holding cost per unit ($)"
               value={scenario.holding_cost_per_unit}
               min={0}
               step={0.01}
@@ -656,17 +656,17 @@ function OptimizerPage(props: Props) {
 
     {
       key: "min_price_pence",
-      label: "Minimum price (pence)",
+      label: "Minimum price (cents)",
       min: 1,
     },
     {
       key: "max_price_pence",
-      label: "Maximum price (pence)",
+      label: "Maximum price (cents)",
       min: 1,
     },
     {
       key: "price_step_pence",
-      label: "Price increment (pence)",
+      label: "Price increment (cents)",
       min: 1,
     },
     {
@@ -676,7 +676,7 @@ function OptimizerPage(props: Props) {
     },
     {
       key: "procurement_budget",
-      label: "Procurement budget (£)",
+      label: "Procurement budget ($)",
       min: 0,
       step: 0.01,
     },
@@ -701,7 +701,7 @@ function OptimizerPage(props: Props) {
     },
     {
       key: "min_expected_profit",
-      label: "Minimum expected profit (£)",
+      label: "Minimum expected profit ($)",
       step: 0.01,
     },
     {

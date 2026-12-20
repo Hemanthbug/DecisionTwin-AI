@@ -69,7 +69,7 @@ export default function AboutPage() {
           <p className="hero-lead">
             DecisionTwin AI turns historical sales into a living model of the
             business, so teams can test prices and orders against thousands
-            of possible futures before spending a single pound.
+            of possible futures before spending a single dollar.
           </p>
         </div>
       </section>
