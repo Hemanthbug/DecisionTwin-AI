@@ -700,16 +700,23 @@ Verification includes:
 | Production application | [decisiontwin-ai.amplify.app](https://decisiontwin-ai.amplify.app/) |
 | Amplify app and environment | `decisiontwin-ai` / `production` |
 | Region and plan | `us-east-2` · Basic |
-| Active deployment | [`mzxx7o693e`](https://mzxx7o693e--decisiontwin-ai.amplify.app/) · `SUCCEEDED` |
-| Production check | HTTP 200 at the root URL on December 18, 2026 |
-| Successful preview | [`mfher0bnpk`](https://mfher0bnpk--decisiontwin-ai.amplify.app/) |
+| Active deployment | [`a8ud2w1fd3`](https://a8ud2w1fd3--decisiontwin-ai.amplify.app/) · `SUCCEEDED` |
+| Production check | HTTP 200 at the root URL on December 20, 2026 |
+| Preview environment | [preview-qakl--decisiontwin-ai.amplify.app](https://preview-qakl--decisiontwin-ai.amplify.app/) · latest `7t7s5lgrih` |
+| Repository connection | GitHub `Hemanthbug/DecisionTwin-AI`, root directory `frontend` |
 | Frontend configuration | [amplify.jsonc](frontend/amplify.jsonc) · Vite output `frontend/dist/` |
 
 The release uses a static frontend. Vite bundles the React application,
 worker scripts and public data. During preflight, all nine local build files
 matched the successful preview byte for byte. Production uses an instant
-rollout. Git push and pull-request deployment triggers were disabled at
-verification. Publishing a README change does not trigger a production build.
+rollout. Every change goes to the preview environment first and reaches
+production only after the owner approves it.
+
+Full skill installation, usage timeline and deployment history:
+[docs/hackathon/amplify-skill-usage.md](docs/hackathon/amplify-skill-usage.md).
+Hackathon materials: [article](docs/hackathon/article.md) ·
+[demo video script](docs/hackathon/demo-video-script.md) ·
+[submission checklist](docs/hackathon/submission-checklist.md).
 
 ### AWS Agent Toolkit evidence
 
@@ -725,7 +732,7 @@ verification. Publishing a README change does not trigger a production build.
   installation and preflight records are excluded from Git. The checks
   below omit account identifiers, credentials and local profile names.
 - **Production verification.** The deployment lookup and environment lookup
-  both returned `mzxx7o693e` with status `SUCCEEDED`. The public HTTP check
+  both returned the active deployment with status `SUCCEEDED` (`a8ud2w1fd3` on December 20, 2026). The public HTTP check
   verified the stable URL independently. The installation record alone
   does not establish who initiated the production upload.
 
@@ -738,7 +745,7 @@ aws amplifygen3 app list --region us-east-2
 aws sts get-caller-identity --region us-east-2 --query Account --output text > /dev/null
 aws amplifygen3 app get --app decisiontwin-ai --region us-east-2
 aws amplifygen3 env get --app decisiontwin-ai --env production --region us-east-2
-aws amplifygen3 deployment get --app decisiontwin-ai --env production --id mzxx7o693e --region us-east-2
+aws amplifygen3 deployment list --app decisiontwin-ai -e production --region us-east-2
 curl -sS -o /dev/null -w '%{http_code}\n' https://decisiontwin-ai.amplify.app/
 ```
 
