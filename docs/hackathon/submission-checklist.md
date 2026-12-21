@@ -9,8 +9,8 @@ https://builder.aws.com/build/hackathons/f6996585-e410-3e91-911c-cffaf779e7ae/am
 | GitHub repository with code and README | Done | https://github.com/Hemanthbug/DecisionTwin-AI |
 | Amplify skill usage evidence | Done | [docs/hackathon/amplify-skill-usage.md](amplify-skill-usage.md) |
 | Demo video under 3 minutes | Done | https://youtu.be/E0mFYvJvXqY |
-| Article, 500+ words, published on Builder Center | Drafted (863 words). Publish it yourself. | [article.md](article.md) |
-| One category tag | Recommended: `#commercial-potential` | See below |
+| Article, 500+ words, published on Builder Center | Done | https://builder.aws.com/content/3NlO91zzC3Y7QgE8WwLQqJzcEdU/decisiontwin-ai-price-the-downside-before-you-place-the-order |
+| One category tag | Done: `#commercial-potential` | Builder Center project |
 | Final team submission | To do (team) | See below |
 
 ## Category tag
