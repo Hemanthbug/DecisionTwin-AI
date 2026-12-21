@@ -1,6 +1,6 @@
 # DecisionTwin AI
 
-**AWS Amplify Your Ideas hackathon submission** · [Live dashboard](https://decisiontwin-ai.amplify.app/) · [GitHub repository](https://github.com/Hemanthbug/DecisionTwin-AI)
+**AWS Amplify Your Ideas hackathon submission** · [Live dashboard](https://decisiontwin-ai.amplify.app/) · [GitHub repository](https://github.com/Hemanthbug/DecisionTwin-AI) · [Demo video](https://youtu.be/E0mFYvJvXqY)
 
 DecisionTwin AI helps a retailer choose a selling price and reorder quantity when
 sales are uncertain. It combines historical sales forecasts, an interactive

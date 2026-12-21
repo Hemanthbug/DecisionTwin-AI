@@ -8,7 +8,7 @@ https://builder.aws.com/build/hackathons/f6996585-e410-3e91-911c-cffaf779e7ae/am
 | Live app on AWS Amplify (free tier), public URL | Done | https://decisiontwin-ai.amplify.app |
 | GitHub repository with code and README | Done | https://github.com/Hemanthbug/DecisionTwin-AI |
 | Amplify skill usage evidence | Done | [docs/hackathon/amplify-skill-usage.md](amplify-skill-usage.md) |
-| Demo video under 3 minutes | Recorded (2:13). Upload it yourself. | [Script](demo-video-script.md) |
+| Demo video under 3 minutes | Done | https://youtu.be/E0mFYvJvXqY |
 | Article, 500+ words, published on Builder Center | Drafted (863 words). Publish it yourself. | [article.md](article.md) |
 | One category tag | Recommended: `#commercial-potential` | See below |
 | Final team submission | To do (team) | See below |
